@@ -471,7 +471,14 @@ jobs:
             # is still versioned with the app and updates when it changes.
             EDGE_DIR="/opt/fretbook-edge"
             sudo install -d -o "$(id -un)" -g "$(id -gn)" "${EDGE_DIR}"
+            # The Caddyfile is bind-mounted and Caddy runs with the admin API
+            # off, so neither compose nor Caddy notices when its contents
+            # change: `up -d` below would leave the old config serving. Note
+            # whether it changed so the edge can be restarted for it.
+            caddyfile_changed=0
+            cmp -s "${APP_DIR}/docker/edge/Caddyfile" "${EDGE_DIR}/Caddyfile" || caddyfile_changed=1
             cp "${APP_DIR}/docker/edge/docker-compose.yml" "${APP_DIR}/docker/edge/Caddyfile" "${EDGE_DIR}/"
+            install -m 755 "${APP_DIR}/docker/edge/count-unique-ips.sh" "${EDGE_DIR}/"
 
             EDGE_ENV="/opt/fretbook-edge.env"
             sudo install -m 600 /dev/null "${EDGE_ENV}"
@@ -491,6 +498,13 @@ jobs:
             # actually changed. Compose is already idempotent about that, and a
             # needless restart here would interrupt the *other* environment too.
             edge up -d
+            # Only when the config actually changed, for the same reason as
+            # above. A restart keeps the container, so `docker logs` history —
+            # which the hourly user count reads — survives it.
+            if [ "${caddyfile_changed}" -eq 1 ]; then
+              echo "Edge Caddyfile changed; restarting the edge to load it."
+              edge restart
+            fi
 
             # --- Confirm the edge routes this environment -------------------
             # Loopback with the real Host header: matching the site block is
@@ -513,6 +527,33 @@ jobs:
               edge logs --tail 60 || true
               exit 1
             fi
+
+            # --- Hourly unique-visitor count --------------------------------
+            # count-unique-ips.sh (copied into EDGE_DIR above) appends the
+            # previous hour's distinct production client IPs to
+            # /var/log/fretbook/user-count.log. It parses the edge's JSON
+            # access log with jq, which a bare Ubuntu image may lack.
+            pkgs=""
+            for pkg in jq cron; do
+              dpkg -s "${pkg}" >/dev/null 2>&1 || pkgs="${pkgs} ${pkg}"
+            done
+            if [ -n "${pkgs}" ]; then
+              echo "Installing${pkgs} for the user count…"
+              sudo DEBIAN_FRONTEND=noninteractive apt-get update -y
+              sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ${pkgs}
+            fi
+            sudo install -d -m 755 /var/log/fretbook
+
+            # Rewritten on every deploy of either environment, so the schedule
+            # and domain follow the repo. cron.d entries carry a user field and
+            # must be root-owned and not group/world-writable or cron ignores
+            # them. Minute 5 leaves the closing hour's last lines time to land;
+            # the script counts exact hour boundaries, so the offset is free.
+            sudo tee /etc/cron.d/fretbook-user-count >/dev/null <<EOF
+            # Installed by .github/workflows/deploy.yml; overwritten on deploy.
+            5 * * * * root ${EDGE_DIR}/count-unique-ips.sh ${PROD_DOMAIN}
+            EOF
+            sudo chmod 644 /etc/cron.d/fretbook-user-count
 
             # --- Reclaim disk -----------------------------------------------
             # Two environments rebuilding both images on one box fills a small

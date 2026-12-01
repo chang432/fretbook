@@ -18,9 +18,12 @@
 {$PROD_DOMAIN} {
 	reverse_proxy 127.0.0.1:{$PROD_PORT}
 
+	# JSON rather than console: count-unique-ips.sh parses these lines to
+	# count the hour's distinct visitor IPs. `docker logs fretbook-edge | jq`
+	# reads them by eye.
 	log {
 		output stdout
-		format console
+		format json
 	}
 }
 
