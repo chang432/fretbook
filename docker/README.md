@@ -146,6 +146,21 @@ Deploying one environment rebuilds only its own project, so the other keeps
 serving throughout. Both workflows share a single concurrency group, because
 each run also re-applies the shared edge proxy.
 
+## Hourly user count
+
+Each deploy also installs `/etc/cron.d/fretbook-user-count`, which runs
+`edge/count-unique-ips.sh` at five past every hour. It reads the edge's JSON
+access log and appends the previous UTC hour's distinct production client IPs,
+loopback excluded, to `/var/log/fretbook/user-count.log`:
+
+```
+2026-12-01T13:00Z 42
+```
+
+A row reading `error` means `docker logs` failed for that hour. Unique IPs
+overcount bots and undercount shared networks; Umami's dashboard is the
+browser-only view of the same traffic.
+
 ## TLS
 
 The edge proxy terminates TLS for the whole box and issues certificates over
