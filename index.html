@@ -8,8 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@500&family=Mukta:wght@200;300;400;500;600;700;800&display=swap" />
-    <!-- Umami Cloud analytics: cookieless unique-visitor and page-view counts. -->
-    <script defer src="https://cloud.umami.is/script.js" data-website-id="84d7dfd7-6026-4c57-96f9-c950a0bb92cb"></script>
+    <!-- Umami Cloud analytics: cookieless unique-visitor and page-view counts.
+         data-domains limits tracking to production, so localhost and dev visits are not counted. -->
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="84d7dfd7-6026-4c57-96f9-c950a0bb92cb" data-domains="fretbook.net"></script>
   </head>
   <body>
     <div id="root"></div>
