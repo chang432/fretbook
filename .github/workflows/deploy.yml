@@ -68,6 +68,10 @@ name: Build, verify and deploy to the VPS
 #                      (docs/notes-upload-from-app.md). It can be the same
 #                      token a laptop publishes with, or its own — either can
 #                      then be rolled without the other.
+#   DEV_/PROD_CLERK_SECRET_KEY       One of each per environment, for the
+#   DEV_/PROD_STRIPE_SECRET_KEY      one-time purchase: sandbox for dev, live
+#   DEV_/PROD_STRIPE_WEBHOOK_SECRET  for prod. README.md, "One-time purchase",
+#                      says where each comes from. Required.
 #
 # Nothing is needed to read the code: the repo is public, so the VPS clones it
 # anonymously.
@@ -215,6 +219,11 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           CLERK_PUBLISHABLE_KEY: ${{ inputs.env_name == 'prod' && vars.PROD_CLERK_PUBLISHABLE_KEY || vars.DEV_CLERK_PUBLISHABLE_KEY }}
+          # The name is picked first, so a missing prod secret stays empty and
+          # fails below instead of falling back to dev's test-mode key.
+          CLERK_SECRET_KEY: ${{ secrets[inputs.env_name == 'prod' && 'PROD_CLERK_SECRET_KEY' || 'DEV_CLERK_SECRET_KEY'] }}
+          STRIPE_SECRET_KEY: ${{ secrets[inputs.env_name == 'prod' && 'PROD_STRIPE_SECRET_KEY' || 'DEV_STRIPE_SECRET_KEY'] }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets[inputs.env_name == 'prod' && 'PROD_STRIPE_WEBHOOK_SECRET' || 'DEV_STRIPE_WEBHOOK_SECRET'] }}
           SITE_DOMAIN: ${{ inputs.site_domain }}
           ENV_NAME: ${{ inputs.env_name }}
         run: |
@@ -241,6 +250,11 @@ jobs:
           secrets=""
           [ -n "${R2_ACCESS_KEY_ID}" ]     || secrets="${secrets} R2_ACCESS_KEY_ID"
           [ -n "${R2_SECRET_ACCESS_KEY}" ] || secrets="${secrets} R2_SECRET_ACCESS_KEY"
+          # Without these nobody can buy, or use, the one-time purchase.
+          prefix=DEV; if [ "${ENV_NAME}" = "prod" ]; then prefix=PROD; fi
+          [ -n "${CLERK_SECRET_KEY}" ] || secrets="${secrets} ${prefix}_CLERK_SECRET_KEY"
+          [ -n "${STRIPE_SECRET_KEY}" ] || secrets="${secrets} ${prefix}_STRIPE_SECRET_KEY"
+          [ -n "${STRIPE_WEBHOOK_SECRET}" ] || secrets="${secrets} ${prefix}_STRIPE_WEBHOOK_SECRET"
           if [ -n "${secrets}" ]; then
             echo "::error::Missing repository secrets:${secrets}. Set them under Settings > Secrets and variables > Actions > Secrets."
             exit 1
@@ -272,6 +286,9 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           CLERK_PUBLISHABLE_KEY: ${{ inputs.env_name == 'prod' && vars.PROD_CLERK_PUBLISHABLE_KEY || vars.DEV_CLERK_PUBLISHABLE_KEY }}
+          CLERK_SECRET_KEY: ${{ secrets[inputs.env_name == 'prod' && 'PROD_CLERK_SECRET_KEY' || 'DEV_CLERK_SECRET_KEY'] }}
+          STRIPE_SECRET_KEY: ${{ secrets[inputs.env_name == 'prod' && 'PROD_STRIPE_SECRET_KEY' || 'DEV_STRIPE_SECRET_KEY'] }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets[inputs.env_name == 'prod' && 'PROD_STRIPE_WEBHOOK_SECRET' || 'DEV_STRIPE_WEBHOOK_SECRET'] }}
         with:
           host: ${{ vars.VPS_IP }}
           username: ${{ inputs.ssh_user }}
@@ -282,7 +299,7 @@ jobs:
           # Give the remote shell a generous budget: a cold box installs Docker
           # and builds both images from scratch on the first run.
           command_timeout: 30m
-          envs: REPO_FULL,ENV_NAME,BRANCH,SITE_DOMAIN,PROD_DOMAIN,DEV_DOMAIN,ACME_EMAIL,PROD_PORT,DEV_PORT,R2_ENDPOINT,R2_ACCESS_KEY_ID,R2_SECRET_ACCESS_KEY,CLERK_PUBLISHABLE_KEY
+          envs: REPO_FULL,ENV_NAME,BRANCH,SITE_DOMAIN,PROD_DOMAIN,DEV_DOMAIN,ACME_EMAIL,PROD_PORT,DEV_PORT,R2_ENDPOINT,R2_ACCESS_KEY_ID,R2_SECRET_ACCESS_KEY,CLERK_PUBLISHABLE_KEY,CLERK_SECRET_KEY,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET
           script: |
             set -euo pipefail
 
@@ -394,6 +411,9 @@ jobs:
             AWS_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
             VITE_CLERK_PUBLISHABLE_KEY=${CLERK_PUBLISHABLE_KEY}
             CLERK_AUTHORIZED_PARTIES=https://${SITE_DOMAIN}
+            CLERK_SECRET_KEY=${CLERK_SECRET_KEY}
+            STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+            STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
             EOF
 
             # --- Rebuild and run this environment's stack -------------------

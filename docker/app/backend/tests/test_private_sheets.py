@@ -12,6 +12,7 @@ from botocore.exceptions import ClientError
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from app import create_app
+from app.purchases import PurchaseError
 
 ISSUER = 'https://example.clerk.accounts.dev'
 KEY = 'pk_test_' + base64.b64encode(b'example.clerk.accounts.dev$').decode().rstrip('=')
@@ -70,6 +71,9 @@ class SheetsTest(unittest.TestCase):
         self.store_patch = patch('app.notes._s3', return_value=self.store)
         self.store_patch.start()
         self.addCleanup(self.store_patch.stop)
+        lifetime = patch('app.notes.has_lifetime', return_value=False)
+        self.lifetime = lifetime.start()
+        self.addCleanup(lifetime.stop)
         self.jwks = patch('app.auth._jwks')
         self.jwks_mock = self.jwks.start()
         self.addCleanup(self.jwks.stop)
@@ -119,27 +123,21 @@ class SheetsTest(unittest.TestCase):
         self.assertEqual(self.request('PUT', '/api/sheets/public', data=self.sheet).status_code, 201)
         self.assertIn('sheets/user_alice/public.json', self.store.objects)
 
-    def test_free_limit_pro_access_and_downgrade(self):
+    def test_free_limit_and_lifetime_access(self):
         for name in ('one', 'two', 'three'):
             self.assertEqual(self.request('PUT', f'/api/sheets/{name}', data=self.sheet).status_code, 201)
-        denied = self.request('PUT', '/api/sheets/four', data=self.sheet)
+        self.lifetime.assert_not_called()
+        # The old subscription claim no longer grants anything.
+        denied = self.request('PUT', '/api/sheets/four', jwt_token=token(pla='u:donor'), data=self.sheet)
         self.assertEqual(denied.status_code, 403)
         self.assertEqual(denied.json['code'], 'sheet_limit')
-        self.assertIn('Subscribe', denied.json['error'])
-        # A different user's sheets and an organization plan cannot grant access.
-        self.assertEqual(self.request('PUT', '/api/sheets/other', user='user_bob', data=self.sheet).status_code, 201)
-        self.assertEqual(self.request('PUT', '/api/sheets/four', jwt_token=token(pla='o:donor'), data=self.sheet).status_code, 403)
-        self.assertEqual(self.request('PUT', '/api/sheets/four', jwt_token=token(pla='u:donor', key=OTHER), data=self.sheet).status_code, 401)
-        self.assertEqual(self.request('PUT', '/api/sheets/four', jwt_token=token(pla='u:donor'), data=self.sheet).status_code, 201)
-        self.assertEqual(self.request('PUT', '/api/sheets/five', jwt_token=token(pla='o:other,u:donor'), data=self.sheet).status_code, 201)
-        # Existing sheets remain accessible and manageable after a downgrade.
-        self.assertEqual(self.request('GET', '/api/sheets/four').status_code, 200)
-        self.assertEqual(self.request('POST', '/api/sheets/four', data=self.sheet).status_code, 200)
-        self.assertEqual(self.request('DELETE', '/api/sheets/four').status_code, 200)
-        self.assertEqual(self.request('PUT', '/api/sheets/six', data=self.sheet).status_code, 403)
-        self.assertEqual(self.request('DELETE', '/api/sheets/five').status_code, 200)
-        self.assertEqual(self.request('DELETE', '/api/sheets/three').status_code, 200)
-        self.assertEqual(self.request('PUT', '/api/sheets/six', data=self.sheet).status_code, 201)
+        self.lifetime.side_effect = PurchaseError('down')
+        self.assertEqual(self.request('PUT', '/api/sheets/four', data=self.sheet).status_code, 503)
+        self.lifetime.side_effect = lambda user: user == 'user_alice'
+        self.assertEqual(self.request('PUT', '/api/sheets/four', data=self.sheet).status_code, 201)
+        for name in ('one', 'two', 'three'):
+            self.assertEqual(self.request('PUT', f'/api/sheets/{name}', user='user_bob', data=self.sheet).status_code, 201)
+        self.assertEqual(self.request('PUT', '/api/sheets/four', user='user_bob', data=self.sheet).status_code, 403)
 
     def test_concurrent_saves_share_the_last_free_slot(self):
         for name in ('one', 'two'):

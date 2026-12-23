@@ -4,12 +4,13 @@ from flask import Flask, jsonify
 
 from .api import api
 from .notes import MAX_UPLOAD_BYTES, notes
+from .purchases import purchases
 
 
 def create_app() -> Flask:
     app = Flask(__name__)
-    # The one route with a body is the note upload, so the app's own ceiling is
-    # that route's. Set here rather than checked in the route because this is
+    # The note upload is the largest body any route takes (Stripe's webhook
+    # events are far smaller), so the app's own ceiling is that route's. Set here rather than checked in the route because this is
     # what makes werkzeug refuse an oversized body before reading it into
     # memory — a check inside the handler would already be too late.
     app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES
@@ -27,4 +28,5 @@ def create_app() -> Flask:
     # The published notes: read out of the private R2 bucket over the S3 API,
     # and written back to it when a sheet is published from the editor.
     app.register_blueprint(notes, url_prefix="/api")
+    app.register_blueprint(purchases, url_prefix="/api")
     return app

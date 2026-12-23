@@ -635,7 +635,7 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
   const writeSheet = async (slug) => {
     const write = writes[writeMenu?.mode ?? 'publish']
     const result = await write.send(slug)
-    // Over the free plan's sheet limit: swap the save panel for the plans.
+    // Over the free sheet limit: swap the save panel for the $5 purchase.
     if (result.limit) {
       setWriteMenu(null)
       setShowPricing(true)

@@ -411,8 +411,8 @@ become underscores whenever the sheet is written out (export, save, browser
 draft) and turn back into spaces when it is read in. **Save** (the disk icon)
 asks to confirm saving under that name, and needs a title; **Sheets** (the
 list icon) lists the signed-in user's library. Open a sheet to update or delete
-it. Free users can save up to three sheets; Pro users can save more. Existing
-sheets remain readable, editable, and deletable after a downgrade. Sheet URLs
+it. Free accounts can save up to three sheets; a one-time $5 purchase lifts the
+limit for good. Sheet URLs
 are private to their owner, even when bookmarked or shared.
 Signed-out users can use the editor and export JSON, but have no saved-sheet
 list or persistent browser draft. Signed-in drafts are kept separately per user
@@ -422,10 +422,36 @@ The browser sends a Clerk session token to Flask for every sheet request. Flask
 verifies the token and uses its stable user ID (`sub`) to access only
 `sheets/<user_id>/<name>.json` in the private R2 bucket. It lists objects by
 prefix and sends sheet JSON to the browser. The R2 token needs Object Read &
-Write access, including list access. Responses are private and not cached. The limit uses the verified Clerk
-session token’s user-plan claim; plan changes can take until the token refreshes.
+Write access, including list access. Responses are private and not cached.
 Concurrent saves are serialized between the workers in the single backend
 container. Multiple backend replicas would need a shared lock.
+
+### One-time purchase
+
+Saving past the limit offers a $5 purchase. `POST /api/purchase` creates a
+Stripe Checkout page, which opens in a new tab so the sheet stays open. Once
+paid, Stripe calls `POST /api/stripe/webhook`, which sets `plan: "lifetime"` in
+the buyer's Clerk public metadata. Flask asks Clerk for it only when an account
+at the limit saves a new sheet. The price is `PRICE_CENTS` in
+`docker/app/backend/app/purchases.py`; the popup's text states it too.
+
+Each environment needs its own setup, a Stripe sandbox for dev and live mode for prod:
+
+1. Stripe: create a restricted key (`rk_…`) with write access to Checkout
+   Sessions only.
+2. Stripe: add a webhook endpoint at `https://<domain>/api/stripe/webhook` for
+   `checkout.session.completed` and `checkout.session.async_payment_succeeded`,
+   and copy its signing secret (`whsec_…`).
+3. Clerk: copy the secret key (`sk_…`) of the same instance as the publishable key.
+4. GitHub: save them as the repository secrets `DEV_STRIPE_SECRET_KEY`,
+   `DEV_STRIPE_WEBHOOK_SECRET` and `DEV_CLERK_SECRET_KEY`, and the same three
+   with `PROD_`. A deploy stops early if its three are missing.
+
+Locally, put them in `docker/app/.env` without the prefix and run
+`stripe listen --forward-to localhost:8080/api/stripe/webhook`.
+
+Refunds are made in Stripe and do not remove access; delete `plan` from the
+user's public metadata in Clerk for that. Setting it by hand grants access.
 
 ### Public sheets
 

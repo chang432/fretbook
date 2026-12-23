@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ClerkProvider, useAuth } from '@clerk/react'
 import App from './App.jsx'
+import PurchaseReturn from './components/PurchaseReturn.jsx'
 import Tutorial from './tutorial/Tutorial.jsx'
 import { fetchNote, fetchPublicNote } from './utils/notes.js'
 import { publicSheetSlug, sheetPath, sheetSlug } from './utils/route.js'
@@ -62,6 +63,7 @@ function Site() {
   }
   const slug = sheetSlug(path)
   const publicSlug = publicSheetSlug(path)
+  if (path === '/purchase/done' || path === '/purchase/cancelled') return <PurchaseReturn paid={path === '/purchase/done'} />
   if (!isLoaded) return <div className="app">Loading…</div>
   return (
     <>

@@ -3,7 +3,7 @@ import { fromJson } from './sheet.js'
 
 const noteUrl = (slug) => `/api/sheets/${slug}`
 
-async function authHeaders(getToken) {
+export async function authHeaders(getToken) {
   const token = await getToken()
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
@@ -55,7 +55,7 @@ async function write(method, slug, json, getToken) {
   return {
     ok: false,
     taken: response.status === 409,
-    // A free account already holds as many sheets as its plan allows.
+    // A free account already holds as many sheets as it can without the purchase.
     limit: body?.code === 'sheet_limit',
     error: error ? `${error[0].toUpperCase()}${error.slice(1)}` : 'That did not go through',
   }

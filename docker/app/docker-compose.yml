@@ -41,6 +41,10 @@ services:
       # Verify session tokens against the frontend Clerk instance and origins.
       VITE_CLERK_PUBLISHABLE_KEY: ${VITE_CLERK_PUBLISHABLE_KEY:-}
       CLERK_AUTHORIZED_PARTIES: ${CLERK_AUTHORIZED_PARTIES:-}
+      # Sell the one-time purchase and record it on the buyer's Clerk user.
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
     # Not published on the host — only caddy needs to reach it.
     expose:
       - "8000"

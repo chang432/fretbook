@@ -14,14 +14,14 @@ from functools import wraps
 import boto3
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
-from flask import Blueprint, Response, g, jsonify, request
+from flask import Blueprint, Response, current_app, g, jsonify, request
 
 from .auth import authenticated_user
+from .purchases import PurchaseError, has_lifetime
 
 notes = Blueprint('notes', __name__)
 MAX_UPLOAD_BYTES = 512 * 1024
 FREE_SHEET_LIMIT = 3
-PRO_PLAN = 'u:donor'
 PUBLIC_PREFIX = 'sheets/public/'
 NAME = re.compile(r'[a-z0-9]+(?:_[a-z0-9]+)*')
 _client = None
@@ -44,8 +44,7 @@ def private(f):
         if not _configured():
             return jsonify(error='the sheets bucket is not configured'), 503
         g.sheet_prefix = f"sheets/{claims['sub']}/"
-        plans = claims.get('pla')
-        g.is_pro = isinstance(plans, str) and PRO_PLAN in (plan.strip() for plan in plans.split(','))
+        g.user_id = claims['sub']
         return f(*args, **kwargs)
     return wrapped
 
@@ -171,8 +170,9 @@ def write_sheet(slug):
             _s3().delete_object(Bucket=_bucket(), Key=key)
         elif request.method == 'PUT':
             with _save_lock():
-                if not g.is_pro and _sheet_count_at_limit():
-                    return jsonify(error='The free plan allows a maximum of 3 saved sheets. Subscribe to save more sheets.', code='sheet_limit'), 403
+                # Count first: Clerk is only asked once the limit matters.
+                if _sheet_count_at_limit() and not has_lifetime(g.user_id):
+                    return jsonify(error='Free accounts can save up to 3 sheets. Pay $5 once to save more.', code='sheet_limit'), 403
                 _s3().put_object(Bucket=_bucket(), Key=key, Body=body, ContentType='application/json',
                                  CacheControl='private, no-store', IfNoneMatch='*')
         else:
@@ -186,5 +186,8 @@ def write_sheet(slug):
         if _missing(error) or (request.method == 'POST' and code == 412):
             return jsonify(error='no such sheet'), 404
         return jsonify(error='the sheet could not be saved'), 503
+    except PurchaseError as error:
+        current_app.logger.error('purchase lookup failed: %s', error)
+        return jsonify(error='your purchase could not be checked, please try again'), 503
     except (BotoCoreError, OSError):
         return jsonify(error='the sheets bucket cannot be reached'), 503
