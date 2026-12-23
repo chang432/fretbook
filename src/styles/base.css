@@ -7,8 +7,8 @@
 
 body {
   margin: 0;
-  background: var(--page);
-  color: var(--ink);
+  background: var(--primary-bg);
+  color: var(--primary-main);
   /* Medium is the app's one text weight. */
   font: 500 16px/1.5 var(--font);
   /* Loaded weights: Fira Sans 500, Mukta 200–800. Rules that ask for more
@@ -77,13 +77,13 @@ h1 {
   border: 1px solid var(--bar);
   border-radius: 8px;
   background: var(--paper);
-  color: var(--ink);
+  color: var(--primary-main);
   font: 600 16px var(--font);
 }
 
 .title-input:focus-visible,
 .cell:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--primary-main);
   outline-offset: 1px;
 }

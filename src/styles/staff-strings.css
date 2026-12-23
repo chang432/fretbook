@@ -61,7 +61,7 @@
    under it. The chip is listed first, so it paints over the segment. */
 .string-row--segmented .cell--filled {
   background-image:
-    radial-gradient(closest-side, var(--page) 74%, transparent 100%),
+    radial-gradient(closest-side, var(--primary-bg) 74%, transparent 100%),
     linear-gradient(var(--string), var(--string));
   background-size: auto, 100% var(--string-w);
 }
@@ -83,16 +83,16 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--primary-main);
   font: 500 17px/1 var(--font);
   text-align: center;
-  caret-color: var(--accent);
+  caret-color: var(--primary-main);
 }
 
 /* A written fret punches a hole in the string, the way a number replaces the
    dashes in written tab. Page-coloured, since there is no panel behind it. */
 .cell--filled {
-  background: radial-gradient(closest-side, var(--page) 74%, transparent 100%);
+  background: radial-gradient(closest-side, var(--primary-bg) 74%, transparent 100%);
 }
 
 /* A cell lights up because it is about to be written in. The ones that are
@@ -105,11 +105,11 @@
    hole in the staff. Not matching in the first place leaves the string
    where it was. */
 .cell:not(.cell--quiet):hover {
-  background: radial-gradient(closest-side, rgb(168 73 47 / 10%) 74%, transparent 100%);
+  background: radial-gradient(closest-side, rgb(from var(--secondary-bg) r g b / 10%) 74%, transparent 100%);
 }
 
 .cell:not(.cell--quiet):focus {
-  background: radial-gradient(closest-side, var(--page) 78%, transparent 100%);
+  background: radial-gradient(closest-side, var(--primary-bg) 78%, transparent 100%);
   outline: none;
 }
 
@@ -119,17 +119,17 @@
 }
 
 .cell::selection {
-  background: rgb(168 73 47 / 20%);
+  background: rgb(from var(--secondary-bg) r g b / 20%);
 }
 
 /* While a tie is armed, every position it could reach is highlighted. */
 .cell--tie-target {
-  background: radial-gradient(closest-side, rgb(168 73 47 / 16%) 78%, transparent 100%);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  background: radial-gradient(closest-side, rgb(from var(--secondary-bg) r g b / 16%) 78%, transparent 100%);
+  box-shadow: inset 0 0 0 1.5px var(--primary-main);
   border-radius: 8px;
   cursor: pointer;
 }
 
 .cell--tie-target:hover {
-  background: radial-gradient(closest-side, rgb(168 73 47 / 32%) 78%, transparent 100%);
+  background: radial-gradient(closest-side, rgb(from var(--secondary-bg) r g b / 32%) 78%, transparent 100%);
 }

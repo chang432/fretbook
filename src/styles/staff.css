@@ -43,7 +43,7 @@
   width: var(--label-w);
   height: var(--row-h);
   padding-right: 10px;
-  color: var(--muted);
+  color: var(--button-muted);
   font: 500 13px var(--font);
 }
 

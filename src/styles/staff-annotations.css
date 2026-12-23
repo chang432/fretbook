@@ -15,7 +15,7 @@
 
 .tie {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--primary-main);
   stroke-width: 1.6;
   stroke-linecap: round;
 }
@@ -27,7 +27,7 @@
 
 .mark {
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--primary-main);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;

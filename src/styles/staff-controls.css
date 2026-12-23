@@ -16,17 +16,19 @@
 }
 
 .bar-button {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border-radius: 8px;
-  color: var(--muted);
+  border-radius: 12px;
+  border: 2px solid black;
+  /* border-color: #FF44DA; */
+  color: var(--button-muted);
   font: 500 20px/1 var(--font);
 }
 
 .bar-button:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--primary-main);
+  color: var(--primary-main);
 }
 
 /* Takes the whole row off the sheet. The only bar button holding a drawn
@@ -43,7 +45,7 @@
    once, and a column of red buttons would read as a warning about the sheet
    rather than as something to press. */
 .bar-button--delete:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--primary-main);
+  background: var(--primary-main);
   color: #fff;
 }

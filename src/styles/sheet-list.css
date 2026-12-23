@@ -14,7 +14,7 @@
 }
 
 .sheet-list-message {
-  color: var(--muted);
+  color: var(--button-muted);
   font-size: 14px;
 }
 
@@ -22,7 +22,7 @@
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--separator);
+  border-top: 1px solid var(--primary-main);
 }
 
 .sheet-list-link {
@@ -34,7 +34,7 @@
   justify-content: space-between;
   padding: 12px 4px;
   border: 0;
-  border-bottom: 1px solid var(--separator);
+  border-bottom: 1px solid var(--primary-main);
   border-radius: 0;
   background: transparent;
   color: inherit;

@@ -9,7 +9,7 @@
 }
 
 .live-menu-label {
-  color: var(--muted);
+  color: var(--button-muted);
   font: 600 10px/1 var(--font);
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -26,15 +26,15 @@
   padding: 6px 8px;
   border: 1px solid var(--bar);
   border-radius: 8px;
-  background: var(--page);
-  color: var(--ink);
+  background: var(--primary-bg);
+  color: var(--primary-main);
   font: 600 18px var(--font);
   font-variant-numeric: tabular-nums;
 }
 
 .live-menu-unit,
 .live-menu-hint {
-  color: var(--muted);
+  color: var(--button-muted);
   font-size: 12px;
 }
 
@@ -47,17 +47,17 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  color: var(--ink);
+  color: var(--primary-main);
   font-size: 13px;
 }
 
 .live-menu-toggle input {
-  accent-color: var(--accent);
+  accent-color: var(--primary-main);
 }
 
 .live-menu-start {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--primary-main);
+  background: var(--primary-main);
   color: #fff;
 }
 
@@ -84,8 +84,8 @@
   z-index: 50;
   display: flex;
   flex-direction: column;
-  background: var(--page);
-  color: var(--ink);
+  background: var(--primary-bg);
+  color: var(--primary-main);
 }
 
 /* It is focused on open so the keys reach it; the ring around the whole
@@ -100,7 +100,7 @@
   gap: 10px 16px;
   align-items: center;
   padding: 12px 18px;
-  border-bottom: 1px solid var(--separator);
+  border-bottom: 1px solid var(--primary-main);
 }
 
 /* Simple mode keeps Exit available without reserving room above the tab. */
@@ -150,7 +150,7 @@
 /* Pushed to the right-hand end, ahead of Exit. */
 .live-readout {
   margin-left: auto;
-  color: var(--muted);
+  color: var(--button-muted);
   font: 500 13px var(--font);
   font-variant-numeric: tabular-nums;
 }
@@ -172,7 +172,7 @@
   bottom: 0;
   left: 0;
   width: 120px;
-  background: linear-gradient(to right, var(--page) 45%, transparent);
+  background: linear-gradient(to right, var(--primary-bg) 45%, transparent);
   pointer-events: none;
 }
 
@@ -216,7 +216,7 @@
   bottom: calc(var(--row-h) / 2);
   left: 0;
   width: 2px;
-  background: var(--muted);
+  background: var(--button-muted);
 }
 
 /* Where one block of the arrangement gives way to the next: the same divider
@@ -231,7 +231,7 @@
   position: absolute;
   top: -20px;
   left: 3px;
-  color: var(--muted);
+  color: var(--button-muted);
   font: 600 9px/1 var(--font);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -259,7 +259,7 @@
   justify-content: center;
   width: var(--cell-w);
   height: var(--row-h);
-  color: var(--ink);
+  color: var(--primary-main);
   font: 500 17px/1 var(--font);
 }
 
@@ -270,7 +270,7 @@
   top: 0;
   bottom: 0;
   border-radius: 6px;
-  background: rgb(168 73 47 / 16%);
+  background: rgb(from var(--secondary-bg) r g b / 16%);
 }
 
 /* The playhead itself: fixed on screen, the tab moving past it. */
@@ -281,7 +281,7 @@
   bottom: 0;
   left: var(--live-head);
   width: 2px;
-  background: var(--accent);
+  background: var(--primary-main);
 }
 
 .live-playhead::before {
@@ -289,7 +289,7 @@
   position: absolute;
   top: 0;
   left: -6px;
-  border-top: 8px solid var(--accent);
+  border-top: 8px solid var(--primary-main);
   border-right: 7px solid transparent;
   border-left: 7px solid transparent;
 }
@@ -314,7 +314,7 @@
 
 .live-progress-fill {
   height: 100%;
-  background: var(--accent);
+  background: var(--primary-main);
 }
 
 /* A narrow window has less room behind the playhead to spare. */

@@ -36,7 +36,7 @@
   top: 0;
   bottom: 0;
   width: var(--group-bar-w);
-  background: var(--ink);
+  background: var(--primary-main);
   pointer-events: none;
 }
 .cell-slot--group-start::before {
@@ -108,7 +108,7 @@
 .cell-slot--counted .cell.cell--repeat {
   cursor: text;
   user-select: auto;
-  caret-color: var(--accent);
+  caret-color: var(--primary-main);
 }
 
 /* While it is being typed in it goes white, and shows the bare number —
@@ -129,12 +129,12 @@
    position: the cell is the box a fret is typed into, and the string runs
    through the rest of it. */
 .cell-slot--closing {
-  background: rgb(168 73 47 / 9%);
+  background: rgb(from var(--secondary-bg) r g b / 9%);
   cursor: pointer;
 }
 
 .cell-slot--closing-now {
-  background: rgb(168 73 47 / 22%);
+  background: rgb(from var(--secondary-bg) r g b / 22%);
 }
 
 /* `cell-slot--in-group` marks a cell as the open group's. Nothing is drawn
@@ -169,13 +169,13 @@
   width: calc(var(--row-h) - 2px);
   height: calc(var(--row-h) - 2px);
   padding: 0;
-  border: var(--group-bar-w) solid var(--ink);
+  border: var(--group-bar-w) solid var(--primary-main);
   border-radius: 4px;
   background: var(--paper);
-  color: var(--ink);
+  color: var(--primary-main);
   font: 600 17px/1 var(--font);
   text-align: center;
-  caret-color: var(--accent);
+  caret-color: var(--primary-main);
   pointer-events: auto;
 }
 
@@ -197,14 +197,14 @@
 .string-row--top .cell-slot--group-start::after,
 .string-row--top .cell-slot--group-end::after {
   top: 50%;
-  border-top: var(--group-arrow) solid var(--ink);
+  border-top: var(--group-arrow) solid var(--primary-main);
 }
 
 /* And the foot of it, mirrored. */
 .string-row--bottom .cell-slot--group-start::after,
 .string-row--bottom .cell-slot--group-end::after {
   bottom: 50%;
-  border-bottom: var(--group-arrow) solid var(--ink);
+  border-bottom: var(--group-arrow) solid var(--primary-main);
 }
 
 /* How many times the group is played, on the column that closes it — the
@@ -248,7 +248,7 @@
   right: 0;
   width: var(--cell-w);
   height: calc(var(--row-h) + var(--string-w));
-  border: var(--group-bar-w) solid var(--ink);
+  border: var(--group-bar-w) solid var(--primary-main);
   background-color: var(--paper);
   background-image: none;
   padding: 2px 2px 0 0;
@@ -275,8 +275,8 @@
   position: absolute;
   z-index: 4;
   inset: 0;
-  border-left: var(--group-bar-w) solid var(--ink);
-  border-right: var(--group-bar-w) solid var(--ink);
+  border-left: var(--group-bar-w) solid var(--primary-main);
+  border-right: var(--group-bar-w) solid var(--primary-main);
   pointer-events: none;
 }
 
@@ -310,16 +310,16 @@
 .string-row--top .cell-slot--group-ref::after {
   top: 50%;
   background-image:
-    linear-gradient(to bottom right, var(--ink) 0 50%, transparent 50%),
-    linear-gradient(to bottom left, var(--ink) 0 50%, transparent 50%);
+    linear-gradient(to bottom right, var(--primary-main) 0 50%, transparent 50%),
+    linear-gradient(to bottom left, var(--primary-main) 0 50%, transparent 50%);
 }
 
 /* And closing upwards from the foot of them. */
 .string-row--bottom .cell-slot--group-ref::after {
   bottom: 50%;
   background-image:
-    linear-gradient(to top right, var(--ink) 0 50%, transparent 50%),
-    linear-gradient(to top left, var(--ink) 0 50%, transparent 50%);
+    linear-gradient(to top right, var(--primary-main) 0 50%, transparent 50%),
+    linear-gradient(to top left, var(--primary-main) 0 50%, transparent 50%);
 }
 
 /* Which group it is, on the cell halfway down the column so that the ring
@@ -333,7 +333,7 @@
   transform: translate(-50%, -50%);
   width: calc(var(--row-h) - 6px);
   height: calc(var(--row-h) - 6px);
-  border: var(--group-bar-w) solid var(--ink);
+  border: var(--group-bar-w) solid var(--primary-main);
   border-radius: 50%;
   background-color: var(--paper);
   background-image: none;
@@ -351,7 +351,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--primary-main);
   font-size: 12px;
   line-height: 1;
 }
@@ -388,7 +388,7 @@
   place-items: center;
   width: calc(var(--row-h) - 6px);
   height: calc(var(--row-h) - 6px);
-  border: var(--group-bar-w) solid var(--ink);
+  border: var(--group-bar-w) solid var(--primary-main);
   border-radius: 50%;
   background: var(--paper);
   font: 600 15px/1 var(--font);
@@ -401,7 +401,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--accent);
+  color: var(--primary-main);
   font-size: 12px;
 }
 
@@ -413,7 +413,7 @@
   place-items: center;
   width: var(--cell-w);
   height: calc(var(--row-h) + var(--string-w));
-  border: var(--group-bar-w) solid var(--ink);
+  border: var(--group-bar-w) solid var(--primary-main);
   background: var(--paper);
   font: 600 11px/1 var(--font);
   pointer-events: none;
@@ -430,7 +430,7 @@
 }
 
 .string-row--segmented .ref-preview-cell.cell--filled {
-  background-image: radial-gradient(closest-side, color-mix(in srgb, rgb(60 91 133) 16%, var(--page)) 74%, transparent 100%), linear-gradient(var(--string), var(--string));
+  background-image: radial-gradient(closest-side, color-mix(in srgb, rgb(60 91 133) 16%, var(--primary-bg)) 74%, transparent 100%), linear-gradient(var(--string), var(--string));
   background-size: auto, 100% var(--string-w);
 }
 
@@ -449,7 +449,7 @@
   right: 0;
   width: var(--cell-w);
   height: calc(var(--row-h) + var(--string-w));
-  border: var(--group-bar-w) solid var(--ink);
+  border: var(--group-bar-w) solid var(--primary-main);
   background-color: var(--paper);
   background-image: none;
   padding: 2px 2px 0 0;

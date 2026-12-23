@@ -26,11 +26,11 @@
   border: 0;
   border-radius: 10px;
   background: none;
-  color: var(--muted);
+  color: var(--button-muted);
   font: 600 14px var(--font);
   cursor: pointer;
 }
 
 .add-row:hover {
-  color: var(--accent);
+  color: var(--primary-main);
 }

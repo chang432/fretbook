@@ -6,7 +6,7 @@
   flex-direction: column;
   align-items: flex-start;
   padding: 10px 0;
-  border-top: 1px solid var(--separator);
+  border-top: 1px solid var(--primary-main);
 }
 
 /* The heading is the control: the whole line folds the note away and brings
@@ -20,13 +20,13 @@
   border: 0;
   border-radius: 6px;
   background: none;
-  color: var(--muted);
+  color: var(--button-muted);
   text-align: left;
 }
 
 .memo-toggle:hover {
   border: 0;
-  color: var(--accent);
+  color: var(--primary-main);
 }
 
 /* Points along the line when the note is folded away and down into it when it
@@ -78,11 +78,11 @@
 }
 
 .memo-input:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--primary-main);
   outline-offset: 1px;
 }
 
 .memo-input::placeholder {
-  color: var(--muted);
+  color: var(--button-muted);
   font-style: italic;
 }

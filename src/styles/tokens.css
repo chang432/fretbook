@@ -25,27 +25,12 @@
      otherwise cut off. */
   --staff-air: 14px;
 
-  --paper: #fbf8f1;
+  --paper: #FFFFFF;
   /* The fill of every button that has one; inputs and panels stay paper. */
-  --button: #FFE9D8;
-  --page: #fff7ed;
-  --ink: #16202b;
   --string: #2f3a45;
   --bar: #b9c2cc;
   /* The rules that divide one section from the next. */
-  --separator: #857e74;
   --barline: #a3aeb9;
-  --muted: #7d8894;
-  --accent: #a8492f;
-
-  /* One tone per group, taken in turn as groups are made — see `groupTone`
-     in TabEditor. Each is dark enough to carry paper-coloured text on a
-     group's bar, and distinct enough from its neighbours to tell two groups
-     apart at a glance down the spines. */
-  --group-1: #a8492f;
-  --group-2: #3f6d5a;
-  --group-3: #3c5b85;
-  --group-4: #8a6a2f;
 
   /* Edit mode's marking. Only what the mode can act on carries these — the
      rows it picks up, the places it drops them, the strips it copies with,
@@ -53,10 +38,18 @@
      is merely still on the page by the wash and the dashed line, with no
      need to try a press to find out. Three weights: at rest, under the
      pointer, and held. */
-  --edit-wash: rgb(168 73 47 / 5%);
-  --edit-wash-hover: rgb(168 73 47 / 10%);
-  --edit-wash-held: rgb(168 73 47 / 16%);
-  --edit-line: rgb(168 73 47 / 45%);
+  --edit-wash: rgb(from var(--secondary-bg) r g b / 5%);
+  --edit-wash-hover: rgb(from var(--secondary-bg) r g b / 10%);
+  --edit-wash-held: rgb(from var(--secondary-bg) r g b / 16%);
+  --edit-line: rgb(from var(--secondary-bg) r g b / 45%);
 
   color-scheme: light;
+
+  /* NEW THEME*/
+  --primary-bg: #FFFFFF;
+  --secondary-bg: #A68DAB;  /* live col panel */
+  --button: #FFFFFF;
+  --button-muted: #7d8894;
+  --primary-main: #210527;
+  
 }

@@ -39,13 +39,13 @@
 
 .save-hint {
   margin: 0;
-  color: var(--muted);
+  color: var(--button-muted);
   font-size: 12px;
 }
 
 .save-error {
   margin: 0;
-  color: var(--accent);
+  color: var(--primary-main);
   font-size: 13px;
 }
 
