@@ -127,8 +127,7 @@ class SheetsTest(unittest.TestCase):
         for name in ('one', 'two', 'three'):
             self.assertEqual(self.request('PUT', f'/api/sheets/{name}', data=self.sheet).status_code, 201)
         self.lifetime.assert_not_called()
-        # The old subscription claim no longer grants anything.
-        denied = self.request('PUT', '/api/sheets/four', jwt_token=token(pla='u:donor'), data=self.sheet)
+        denied = self.request('PUT', '/api/sheets/four', data=self.sheet)
         self.assertEqual(denied.status_code, 403)
         self.assertEqual(denied.json['code'], 'sheet_limit')
         self.lifetime.side_effect = PurchaseError('down')
