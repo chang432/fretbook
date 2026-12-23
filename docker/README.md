@@ -23,7 +23,7 @@ Two containers:
 
 ```bash
 cd docker/app
-cp .env.example .env             # once: the bucket, the R2 token, the password
+cp .env.example .env             # once: the bucket, the R2 token, the Clerk keys
 docker compose up --build        # http://localhost:8080
 WEB_PORT=3000 docker compose up  # different host port
 ```
@@ -68,7 +68,9 @@ docker/
       app/
         __init__.py       # application factory
         api.py            # /api blueprint
-        notes.py          # the published notes, read from and written to R2
+        auth.py           # verifies Clerk session tokens
+        notes.py          # saved and public sheets, read from and written to R2
+        purchases.py      # the one-time purchase: Stripe Checkout and its webhook
   edge/                   # one proxy per host
     docker-compose.yml
     Caddyfile             # TLS + hostname routing to each environment
