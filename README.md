@@ -213,7 +213,7 @@ src/
   main.jsx                   sign-in provider, and which page a path opens
   App.jsx                    the sheet's state, undo, toolbar, autosave
   components/
-    TabEditorV2.jsx          the staves, and what is being worked on in them
+    TabEditor.jsx            the staves, and what is being worked on in them
     Cell.jsx                 one position on one string
     CellMenu.jsx             the buttons over a selected position
     ActionBar.jsx            the floating bar those buttons stand in
@@ -223,8 +223,8 @@ src/
     LiveMode.jsx             the full-screen player
     MemoSection.jsx          the sheet's notes
     SheetTitle.jsx           the title and its edit box
-    NoteIndex.jsx            the list of saved sheets
-    PublishMenu.jsx          the confirmation for Save, Update and Delete
+    SheetList.jsx            the list of saved sheets
+    SaveMenu.jsx             the confirmation for Save, Update and Delete
     PricingPopup.jsx         the one-time purchase
     PurchaseReturn.jsx       the page Stripe returns to
     AuthControls.jsx         login and the account menu
@@ -233,7 +233,7 @@ src/
   tutorial/                  the walkthrough behind the ? button
   utils/
     cell.js column.js row.js the model: cells in columns in rows
-    tabV2.js                 edits to a sheet's rows
+    tab.js                   edits to a sheet's rows
     sheet.js                 arcs, symbols, and reading and writing JSON
     staffDisplay.js          a row as drawn, with references unfolded
     history.js               the undo stack
@@ -241,7 +241,8 @@ src/
     audio.js                 fret to pitch, and the plucked string
     layout.js popover.js     drawing geometry, and where a panel sits
     files.js route.js        sheet names, downloads and URLs
-    notes.js purchase.js     the /api calls
+    savedSheets.js           the /api calls for saved sheets
+    purchase.js              the /api call that starts a purchase
 docker/                      the backend and proxies; see docker/README.md
 ```
 

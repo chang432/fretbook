@@ -15,7 +15,7 @@
  */
 
 import { groupsByName } from './sheet.js'
-import { GROUP_START } from './tabV2.js'
+import { GROUP_START } from './tab.js'
 
 /** Beats in a bar. Nothing divides a row, so this is only for the readout. */
 export const BEATS_PER_BAR = 4

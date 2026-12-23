@@ -43,7 +43,7 @@ name: Build, verify and deploy to the VPS
 #   ACME_EMAIL    Contact address Let's Encrypt uses for expiry notices.
 #   R2_ENDPOINT   The account's R2 endpoint, e.g.
 #                 https://<account id>.r2.cloudflarestorage.com. Required. The
-#                 backend reads the published notes through it; the bucket name
+#                 backend reads and writes saved sheets through it; the bucket name
 #                 is derived from the environment, not configured.
 #   DEV_CLERK_PUBLISHABLE_KEY
 #   PROD_CLERK_PUBLISHABLE_KEY  The Clerk publishable key each environment's
@@ -61,12 +61,12 @@ name: Build, verify and deploy to the VPS
 #                      password auth, and the user must keep passwordless
 #                      sudo — the non-interactive script below cannot answer
 #                      a sudo prompt.
-#   R2_ACCESS_KEY_ID   An R2 API token scoped to the notes buckets, **Object
+#   R2_ACCESS_KEY_ID   An R2 API token scoped to the sheet buckets, **Object
 #   R2_SECRET_ACCESS_KEY  Read & Write**. The backend signs its GetObject
 #                      calls with it, and its PutObject ones: saving a
 #                      sheet from the editor is a write by the web server.
 #                      It can be the same
-#                      token a laptop publishes with, or its own — either can
+#                      token a laptop uploads with, or its own — either can
 #                      then be rolled without the other.
 #   DEV_/PROD_CLERK_SECRET_KEY       One of each per environment, for the
 #   DEV_/PROD_STRIPE_SECRET_KEY      one-time purchase: sandbox for dev, live
@@ -382,7 +382,7 @@ jobs:
 
             # --- Compose's environment --------------------------------------
             # docker-compose.yml interpolates WEB_PORT, IMAGE_TAG and the
-            # backend's four notes variables out of the environment compose
+            # backend's four storage variables out of the environment compose
             # itself runs in.
             # Compose runs under sudo here, and sudo's env_reset scrubs the
             # variables this script was given, so they would never reach it —
@@ -393,7 +393,7 @@ jobs:
             #
             # Kept outside APP_DIR so the checkout never holds deploy config,
             # and root-owned 600 because it now does hold secrets: the R2 token
-            # the backend reaches the notes bucket with, and the Clerk and
+            # the backend reaches the sheets bucket with, and the Clerk and
             # Stripe secret keys.
             #
             # The bucket is derived from the environment rather than configured,

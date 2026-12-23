@@ -4,7 +4,7 @@ import { ClerkProvider, useAuth } from '@clerk/react'
 import App from './App.jsx'
 import PurchaseReturn from './components/PurchaseReturn.jsx'
 import Tutorial from './tutorial/Tutorial.jsx'
-import { fetchNote, fetchPublicNote } from './utils/notes.js'
+import { fetchSheet, fetchPublicSheet } from './utils/savedSheets.js'
 import { publicSheetSlug, sheetPath, sheetSlug } from './utils/route.js'
 import './styles.css'
 
@@ -19,7 +19,7 @@ function SheetPage({ slug, isPublic = false, onOpenSheet, onNewSheet, onOpenTuto
   useEffect(() => {
     let active = true
     if (!isPublic && (!isLoaded || !isSignedIn)) return undefined
-    const request = isPublic ? fetchPublicNote(slug) : fetchNote(slug, getToken)
+    const request = isPublic ? fetchPublicSheet(slug) : fetchSheet(slug, getToken)
     request.then((sheet) => {
       if (active) setResult({ sheet })
     })
@@ -29,7 +29,7 @@ function SheetPage({ slug, isPublic = false, onOpenSheet, onNewSheet, onOpenTuto
   if (!isPublic && isLoaded && !isSignedIn) return <div className="app"><p>Sign in to open saved sheets.</p><a href="/" onClick={(event) => { event.preventDefault(); onOpenSheet(null) }}>Go home</a></div>
   if (!result) return <div className="app">Opening {slug}…</div>
   if (!result.sheet) return <div className="app"><h1>Could not open “{slug}”</h1><p>The sheet may no longer be available.</p><a href="/" onClick={(event) => { event.preventDefault(); onOpenSheet(null) }}>Open my draft</a></div>
-  return <App published={{ slug, sheet: result.sheet, isPublic }} onOpenSheet={onOpenSheet} onNewSheet={onNewSheet} onOpenTutorial={onOpenTutorial} />
+  return <App openedSheet={{ slug, sheet: result.sheet, isPublic }} onOpenSheet={onOpenSheet} onNewSheet={onNewSheet} onOpenTutorial={onOpenTutorial} />
 }
 
 function Site() {

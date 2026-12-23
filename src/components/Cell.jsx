@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { STRING_COUNT, normalizeRepeat } from '../utils/tabV2.js'
+import { STRING_COUNT, normalizeRepeat } from '../utils/tab.js'
 
 /**
  * The string whose foot is the middle of the staff: with six strings, the

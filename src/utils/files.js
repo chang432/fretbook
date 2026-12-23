@@ -8,7 +8,7 @@
  */
 
 /** New sheet names use lowercase letters and digits separated by underscores. */
-export const NOTE_NAME = /^[a-z0-9]+(?:_[a-z0-9]+)*$/
+export const SHEET_NAME = /^[a-z0-9]+(?:_[a-z0-9]+)*$/
 
 /** The most characters a sheet's title can hold. */
 export const TITLE_LIMIT = 40
@@ -38,13 +38,13 @@ export const readSheetName = (stored) =>
 /** A title as it is written out: trimmed, each run of spaces one underscore. */
 export const writeSheetName = (title) => title.trim().replace(/ +/g, '_')
 
-/** Existing saved sheets may have been published with hyphens. */
-export const SAVED_NOTE_NAME = /^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*$/
+/** Existing saved sheets may have been named with hyphens. */
+export const SAVED_SHEET_NAME = /^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*$/
 
 /**
  * Filesystem-safe file stem from the sheet's title. A run of anything that
  * is not a letter or a digit collapses to one underscore and the ends are
- * trimmed, so what comes back always satisfies `NOTE_NAME`.
+ * trimmed, so what comes back always satisfies `SHEET_NAME`.
  */
 export const slugify = (title) =>
   title

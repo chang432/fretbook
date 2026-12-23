@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@clerk/react'
 import Popover from './Popover.jsx'
-import { fetchManifest } from '../utils/notes.js'
+import { fetchSheetList } from '../utils/savedSheets.js'
 import { followSheetLink, sheetPath } from '../utils/route.js'
 
 /** Browse saved sheets from the editor, or leave them for a blank one. */
-export default function NoteIndex({ anchor, onClose, onOpen, onNew }) {
+export default function SheetList({ anchor, onClose, onOpen, onNew }) {
   const { isSignedIn, getToken } = useAuth()
-  const [notes, setNotes] = useState(null)
+  const [sheets, setSheets] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
     let active = true
     if (!isSignedIn) return undefined
-    fetchManifest(getToken).then((list) => {
-      if (active) setNotes(list)
+    fetchSheetList(getToken).then((list) => {
+      if (active) setSheets(list)
     }).catch(() => { if (active) setError('Could not load your saved sheets.') })
     return () => { active = false }
   }, [isSignedIn, getToken])
@@ -22,21 +22,21 @@ export default function NoteIndex({ anchor, onClose, onOpen, onNew }) {
   return (
     <Popover anchor={anchor} className="sheet-picker" label="Saved sheets" onClose={onClose} centered>
       <h2>Saved sheets</h2>
-      {isSignedIn && !error && notes === null && <p className="note-shell-text">Loading…</p>}
+      {isSignedIn && !error && sheets === null && <p className="sheet-list-message">Loading…</p>}
       {error && <p role="alert">{error}</p>}
-      {notes?.length === 0 && <p className="note-shell-text">No saved sheets yet.</p>}
-      {notes?.length > 0 && (
-        <ul className="note-list">
-          {notes.map(({ slug }) => (
+      {sheets?.length === 0 && <p className="sheet-list-message">No saved sheets yet.</p>}
+      {sheets?.length > 0 && (
+        <ul className="sheet-list">
+          {sheets.map(({ slug }) => (
             <li key={slug}>
-              <a href={sheetPath(slug)} className="note-list-link" onClick={(event) => followSheetLink(event, onOpen, slug)}>
-                <span className="note-list-slug">{slug}</span>
+              <a href={sheetPath(slug)} className="sheet-list-link" onClick={(event) => followSheetLink(event, onOpen, slug)}>
+                <span className="sheet-list-slug">{slug}</span>
               </a>
             </li>
           ))}
         </ul>
       )}
-      <button type="button" className="note-list-new" onClick={onNew}>
+      <button type="button" className="sheet-list-new" onClick={onNew}>
         + New sheet
       </button>
     </Popover>

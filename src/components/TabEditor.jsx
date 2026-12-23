@@ -8,7 +8,7 @@ import StaffOverlay from './StaffOverlay.jsx'
 import { markPath } from '../utils/layout.js'
 import { tieTargets } from '../utils/sheet.js'
 import GroupCover from './GroupCover.jsx'
-import { GROUP_REF, canPasteAt, previousWrittenPosition, sheetGroups } from '../utils/tabV2.js'
+import { GROUP_REF, canPasteAt, previousWrittenPosition, sheetGroups } from '../utils/tab.js'
 import { staffDisplay } from '../utils/staffDisplay.js'
 
 /**
@@ -33,7 +33,7 @@ import { staffDisplay } from '../utils/staffDisplay.js'
  * them is leaving the last.
  *
  * `rows` is the whole sheet: a Row per staff, each holding its own run of
- * Columns, each of those holding one Cell per string — see utils/tabV2.js.
+ * Columns, each of those holding one Cell per string — see utils/tab.js.
  * A row owns its own notes, so a position is named by the row it is in and
  * where it stands in that row; there is no sheet-wide column number, and
  * rows differ in length without anything having to be worked out from the
@@ -57,7 +57,7 @@ function columnTop(element, col) {
   return body?.querySelector(`.string-row--top > [data-column="${col}"]`) ?? element
 }
 
-export default function TabEditorV2({
+export default function TabEditor({
   editingRows,
   onReorderRows,
   rows,
@@ -309,9 +309,7 @@ export default function TabEditorV2({
   </>
 
   return (
-    // `editor--v2` is what the second editor's own styles hang off, so they
-    // reach nothing the app itself draws — see styles/v2.css.
-    <div className="editor editor--v2">
+    <div className="editor">
       {rows.map((row, staff) => {
         const groups = row.groups
         const opened = groups.find((group) => isOpen(staff, group)) ?? null
@@ -342,7 +340,7 @@ export default function TabEditorV2({
             </div>
 
             {/* What the row is called, written down its side between the
-                string letters and the staff — see styles/v2.css. The box
+                string letters and the staff — see styles/tab-editor.css. The box
                 keeps its width whether or not there is a name in it, so
                 every staff on the sheet starts at the same place. */}
             <input className="staff-group-name" aria-label={`Staff ${staff + 1} label`} value={row.name} autoCapitalize="off" onFocus={(event) => event.target.select()} onChange={(event) => onRowNameChange(staff, event.target.value)} />
@@ -471,7 +469,7 @@ export default function TabEditorV2({
 
                 {/* The row's own length, past the end of its strings. They
                     stand inside the scroller so they travel with the row
-                    they act on, the way the first editor's do, and so that
+                    they act on, and so that
                     the scroll which reaches the last position reaches them.
 
                     Taking away stops at the last column that belongs to a

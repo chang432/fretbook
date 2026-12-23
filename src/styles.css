@@ -16,7 +16,7 @@
  *   tokens        the custom properties everything else reads
  *   base          the reset, the page, and the frame the sheet sits in
  *   toolbar       the controls across the top
- *   notes         the published notes: the list, and one note's page
+ *   sheet-list    the list of saved sheets
  *   popovers      the menus that hang off the toolbar
  *   sheet         the staves' own container, and the button that adds a row
  *   memo          the sheet's written note
@@ -26,12 +26,12 @@
  *   …-groups      the columns that open and close a group inside it
  *   …-annotations the arcs and symbols drawn over them
  *   live          the strip the song plays past
- *   v2            the second editor's own look, over the parts it shares
+ *   tab-editor    the editor's colours, row labels and editing overlays
  */
 @import './styles/tokens.css';
 @import './styles/base.css';
 @import './styles/toolbar.css';
-@import './styles/notes.css';
+@import './styles/sheet-list.css';
 @import './styles/popovers.css';
 @import './styles/sheet.css';
 @import './styles/memo.css';
@@ -41,4 +41,4 @@
 @import './styles/staff-groups.css';
 @import './styles/staff-annotations.css';
 @import './styles/live.css';
-@import './styles/v2.css';
+@import './styles/tab-editor.css';

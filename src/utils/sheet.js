@@ -1,7 +1,7 @@
 /**
  * A whole sheet, and the file it is saved as.
  *
- * The music itself is utils/tabV2.js — an array of Rows, each its own run of
+ * The music itself is utils/tab.js — an array of Rows, each its own run of
  * Columns. This is everything around that: the note written at the top, the
  * arcs and symbols drawn over the staves, and the reading and writing of the
  * one file format the editor keeps.
@@ -27,7 +27,7 @@ import {
   normalizeGroupName,
   normalizeRepeat,
   writeCell,
-} from './tabV2.js'
+} from './tab.js'
 
 /** The version of the file format. Anything else is refused outright. */
 const SHEET_VERSION = 14

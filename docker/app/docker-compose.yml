@@ -1,9 +1,9 @@
 # Two containers: caddy serves the built Vite app and reverse-proxies /api to
-# gunicorn/Flask, which is also where the published notes come from — the
+# gunicorn/Flask, which is also where saved sheets come from — the
 # bucket is private, so the backend reads it over the S3 API and the browser
 # never touches R2. Run from this directory: `docker compose up --build`.
 #
-# The backend's four notes variables come from a git-ignored .env beside this
+# The backend's four storage variables come from a git-ignored .env beside this
 # file locally, and from /opt/fretbook-<env>-deploy.env on the VPS. Without
 # them the stack still runs: /api/sheets answers 503 and the sheet list shows an empty
 # shelf.
@@ -28,7 +28,7 @@ services:
       # back with `docker compose exec backend cat /var/log/output.log` after
       # it has scrolled past. Empty leaves the streams as the only place.
       LOG_FILE: /var/log/output.log
-      # The private notes bucket this environment serves, and the credentials
+      # The private sheets bucket this environment serves, and the credentials
       # for it. Runtime settings rather than build args, which is what lets one
       # web image serve both environments: the bundle asks its own origin, and
       # this is the end that knows which bucket that means.

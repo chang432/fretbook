@@ -17,7 +17,7 @@ import {
   resizeRow,
   startGroup,
   writeCell,
-} from '../src/utils/tabV2.js'
+} from '../src/utils/tab.js'
 
 /**
  * One row, sixteen positions, holding group A from 4 to 8 played three

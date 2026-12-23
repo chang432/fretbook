@@ -130,11 +130,11 @@ container_state() {
 }
 
 # The private sheets endpoint must reject requests without a session token.
-notes_probe() {
+sheets_probe() {
   curl -s -o /dev/null -w '%{http_code}' "http://localhost:${PORT}/api/sheets" || echo 000
 }
 
-report_notes() {
+report_sheets() {
   case "$1" in
     401) ok "/api/sheets requires sign-in" ;;
     000) warn "/api/sheets did not answer" ;;

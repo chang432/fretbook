@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { GROUP_START, Row, canPasteAt, markColumn, pasteColumns, writeCell } from '../src/utils/tabV2.js'
+import { GROUP_START, Row, canPasteAt, markColumn, pasteColumns, writeCell } from '../src/utils/tab.js'
 
 test('pasting past the row end extends it and preserves copied values', () => {
   let sheet = [new Row(3), new Row(2)]

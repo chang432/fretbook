@@ -3,12 +3,12 @@ import { useAuth, useClerk } from '@clerk/react'
 import AuthControls from './components/AuthControls.jsx'
 import LiveMode from './components/LiveMode.jsx'
 import MemoSection from './components/MemoSection.jsx'
-import NoteIndex from './components/NoteIndex.jsx'
+import SheetList from './components/SheetList.jsx'
 import Popover from './components/Popover.jsx'
 import PricingPopup from './components/PricingPopup.jsx'
-import PublishMenu from './components/PublishMenu.jsx'
+import SaveMenu from './components/SaveMenu.jsx'
 import SheetTitle from './components/SheetTitle.jsx'
-import TabEditorV2 from './components/TabEditorV2.jsx'
+import TabEditor from './components/TabEditor.jsx'
 import { ListIcon, PencilIcon, PresentIcon, SaveIcon, SoundIcon, UndoIcon } from './components/icons.jsx'
 import {
   MARK_ZIGZAG,
@@ -39,11 +39,11 @@ import {
   setRepeat,
   startGroup,
   writeCell,
-} from './utils/tabV2.js'
+} from './utils/tab.js'
 import { downloadFile, readSheetName, slugify, writeSheetName } from './utils/files.js'
 import { HISTORY_LIMIT, nextUndoLabel, popHistory, pushHistory } from './utils/history.js'
 import { DEFAULT_BPM, MAX_BPM, MIN_BPM, clampBpm, hasSong } from './utils/live.js'
-import { deleteNote, publishNote, updateNote } from './utils/notes.js'
+import { deleteSheet, saveSheet, updateSheet } from './utils/savedSheets.js'
 import { cellFrequency, createAudioEngine } from './utils/audio.js'
 
 // The one slot this browser keeps its sheet in. The suffix namespaces the
@@ -71,10 +71,10 @@ function loadSaved(storageKey) {
  * The editor. Normally it holds the one sheet this browser keeps, read from
  * and written back to localStorage as it is worked on.
  *
- * `published` opens a saved sheet from the user’s bucket prefix. Two things follow
- * from that: the sheet is seeded from the note rather than from storage, and
- * the autosave below is off, so reading a published note leaves the reader's
- * own sheet exactly where it was. With `published.isPublic` the sheet is one
+ * `openedSheet` opens a saved sheet from the user’s bucket prefix. Two things follow
+ * from that: the sheet is seeded from the saved copy rather than from storage, and
+ * the autosave below is off, so reading a saved sheet leaves the reader's
+ * own sheet exactly where it was. With `openedSheet.isPublic` the sheet is one
  * of the shared public ones rather than the user's own: it can't be updated or
  * deleted, only saved as a copy into the reader's library.
  *
@@ -83,17 +83,17 @@ function loadSaved(storageKey) {
  * inside a staff, which the player reads straight off the row — see
  * utils/live.js.
  */
-export default function App({ published = null, fresh = false, onOpenSheet, onNewSheet, onOpenTutorial }) {
+export default function App({ openedSheet = null, fresh = false, onOpenSheet, onNewSheet, onOpenTutorial }) {
   const { isSignedIn, userId, getToken } = useAuth()
   // Save and the sheet list both need an account, so signed out they open the
   // same login modal as the Login button rather than their own panels.
   const { openSignIn } = useClerk()
   const storageKey = userId ? `${STORAGE_KEY}:${userId}` : null
-  // Read the note, or localStorage, once and lazily, and seed the state below
-  // from whichever it was. Nothing published and nothing saved means a blank
+  // Read the saved sheet, or localStorage, once and lazily, and seed the state below
+  // from whichever it was. Neither one means a blank
   // page, which is a sheet of its own rather than an absence.
   const [unreadableSave] = useState(() => {
-    if (published || !storageKey) return false
+    if (openedSheet || !storageKey) return false
     try {
       const raw = localStorage.getItem(storageKey)
       return !!raw && !fromJson(raw)
@@ -101,11 +101,11 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
       return false
     }
   })
-  const [saved] = useState(() => published?.sheet ?? (fresh ? createSheet() : (storageKey && loadSaved(storageKey)) || createSheet()))
+  const [saved] = useState(() => openedSheet?.sheet ?? (fresh ? createSheet() : (storageKey && loadSaved(storageKey)) || createSheet()))
   const [title, setTitle] = useState(() => readSheetName(saved.title))
   // The note written above the staves: prose about the sheet — a tuning, a
   // capo, what to listen for. Called a memo here because "note" already means
-  // a fret on a string, and a published sheet besides.
+  // a fret on a string.
   const [memo, setMemo] = useState(saved.memo ?? '')
   // The music: a Row per staff, each holding its own run of positions.
   const [rows, setRows] = useState(saved.rows)
@@ -129,8 +129,8 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
   const [writeMenu, setWriteMenu] = useState(null)
   const [sheetPicker, setSheetPicker] = useState(null)
   const [showPricing, setShowPricing] = useState(false)
-  // Set once this page's note has been taken down, which leaves the sheet on
-  // screen with nothing behind it: there is no note left to update or delete.
+  // Set once this page's saved sheet has been deleted, which leaves the sheet on
+  // screen with nothing behind it: there is nothing left to update or delete.
   const [deleted, setDeleted] = useState(false)
   const [audioOn, setAudioOn] = useState(false)
   // The player. None of it is saved with the sheet: a tempo and an
@@ -148,7 +148,7 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
 
   const sheet = useMemo(() => ({ rows, ties, marks }), [rows, ties, marks])
   // The sheet as the bucket would hold it. One memo serves both the writes
-  // below and the test of whether a published note has been changed at all.
+  // below and the test of whether an opened sheet has been changed at all.
   const json = useMemo(
     () => toJson({ ...sheet, memo }, STANDARD_TUNING, writeSheetName(title)),
     [sheet, memo, title],
@@ -157,12 +157,12 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
   // Whether there is a song to play at all, which on an empty sheet there is
   // not: the player's own model is asked rather than the staves counted.
   const playable = useMemo(() => hasSong(rows) && !empty, [rows, empty])
-  // The published note as this page opened it, taken once and through the
+  // The saved sheet as this page opened it, taken once and through the
   // same `toJson` an upload goes through, so the two compare byte for byte.
   // Its title is cleaned the way the editor's is, so an old title being made
   // to fit the naming rule does not on its own count as a change.
   const [openedAs] = useState(() =>
-    published ? toJson({ ...saved, memo: saved.memo ?? '' }, STANDARD_TUNING, writeSheetName(readSheetName(saved.title))) : null,
+    openedSheet ? toJson({ ...saved, memo: saved.memo ?? '' }, STANDARD_TUNING, writeSheetName(readSheetName(saved.title))) : null,
   )
   const [sentAs, setSentAs] = useState(null)
   const changed = openedAs !== null && json !== (sentAs ?? openedAs)
@@ -519,15 +519,15 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
   /* The page around the sheet -------------------------------------------- */
 
   useEffect(() => {
-    // A published note is the server's, and the reader has a sheet of their
+    // A saved sheet is the server's, and the reader has a sheet of their
     // own that this one is only being read in front of.
-    if (published || unreadableSave || !storageKey) return
+    if (openedSheet || unreadableSave || !storageKey) return
     try {
       localStorage.setItem(storageKey, json)
     } catch {
       // Private-mode / quota failures are not worth interrupting the user for.
     }
-  }, [published, unreadableSave, json, storageKey])
+  }, [openedSheet, unreadableSave, json, storageKey])
 
   useEffect(() => {
     if (!status) return undefined
@@ -609,16 +609,16 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
 
   /** What each of the three presses does, and what it leaves behind. */
   const writes = {
-    publish: { send: (slug) => publishNote(slug, json, getToken), said: 'Saved' },
+    save: { send: (slug) => saveSheet(slug, json, getToken), said: 'Saved' },
     update: {
-      send: (slug) => updateNote(slug, json, getToken),
+      send: (slug) => updateSheet(slug, json, getToken),
       said: 'Updated',
-      // What was sent is what the note holds now, so it becomes the thing a
+      // What was sent is what is saved now, so it becomes the thing a
       // further change is measured against.
       then: () => setSentAs(json),
     },
     delete: {
-      send: (slug) => deleteNote(slug, getToken),
+      send: (slug) => deleteSheet(slug, getToken),
       said: 'Deleted',
       then: () => setDeleted(true),
     },
@@ -628,7 +628,7 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
    * Write to the signed-in user's library: create, update or delete a sheet.
    */
   const writeSheet = async (slug) => {
-    const write = writes[writeMenu?.mode ?? 'publish']
+    const write = writes[writeMenu?.mode ?? 'save']
     const result = await write.send(slug)
     // Over the free sheet limit: swap the save panel for the $5 purchase.
     if (result.limit) {
@@ -723,7 +723,7 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
         <SheetTitle title={title} onChange={setTitle} />
 
         <div className="toolbar-group toolbar-group--end" data-tutorial="account-controls">
-          {published && !published.isPublic ? (
+          {openedSheet && !openedSheet.isPublic ? (
             <>
               <button
                 type="button"
@@ -734,10 +734,10 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
                 aria-expanded={writeMenu?.mode === 'update'}
                 title={
                   deleted
-                    ? 'This note has been taken down'
+                    ? 'This sheet has been deleted'
                     : changed
-                      ? `Write this sheet over ${published.slug}`
-                      : 'Nothing has been changed on this note yet'
+                      ? `Write this sheet over ${openedSheet.slug}`
+                      : 'Nothing has been changed on this sheet yet'
                 }
               >
                 Update
@@ -751,8 +751,8 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
                 aria-expanded={writeMenu?.mode === 'delete'}
                 title={
                   deleted
-                    ? 'This note has been taken down'
-                    : `Take ${published.slug} down for good`
+                    ? 'This sheet has been deleted'
+                    : `Delete ${openedSheet.slug} for good`
                 }
               >
                 Delete
@@ -762,7 +762,7 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
             <button
               type="button"
               className="icon-button"
-              onClick={(event) => (isSignedIn ? openWrite('publish', event.currentTarget) : openSignIn())}
+              onClick={(event) => (isSignedIn ? openWrite('save', event.currentTarget) : openSignIn())}
               // An empty sheet has nothing to save, logged in or not; a title is
               // only needed once the save itself is offered.
               disabled={empty || (isSignedIn && !named)}
@@ -861,7 +861,7 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
       )}
 
       {sheetPicker && (
-        <NoteIndex
+        <SheetList
           anchor={sheetPicker}
           onClose={() => setSheetPicker(null)}
           onOpen={(slug) => { setSheetPicker(null); onOpenSheet(slug) }}
@@ -871,10 +871,10 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
       )}
 
       {writeMenu && (
-        <PublishMenu
+        <SaveMenu
           anchor={writeMenu.anchor}
           mode={writeMenu.mode}
-          note={published?.slug ?? null}
+          saved={openedSheet?.slug ?? null}
           slug={fileStem}
           onClose={() => setWriteMenu(null)}
           onWrite={writeSheet}
@@ -894,7 +894,7 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
 
         <MemoSection memo={memo} onChange={handleMemoChange} />
 
-        <TabEditorV2
+        <TabEditor
           editingRows={editingRows}
           onReorderRows={handleReorderRows}
           rows={rows}

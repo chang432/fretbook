@@ -1,11 +1,11 @@
-import { SAVED_NOTE_NAME } from './files.js'
+import { SAVED_SHEET_NAME } from './files.js'
 
 export const sheetPath = (slug) => `/sheets/${slug}`
 export const publicSheetPath = (slug) => `/sheets/public/${slug}`
 
 const nameFrom = (pattern, pathname) => {
   const match = pattern.exec(pathname)
-  return match && SAVED_NOTE_NAME.test(match[1]) ? match[1] : null
+  return match && SAVED_SHEET_NAME.test(match[1]) ? match[1] : null
 }
 
 /** Match only valid saved-sheet names; all other paths open the draft. */

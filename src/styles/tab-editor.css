@@ -1,9 +1,5 @@
-/* The second editor's own look, over the staff parts it still shares with
-   the first.
-
-   Scoped to the one root V2 draws inside, so nothing here reaches the
-   editor the app itself renders — the two will go on diverging until V2
-   replaces it, and this is where that divergence lives.
+/* The tab editor's own look: the staff's colours and row labels, and the
+   buttons and overlays used to edit it.
 
    Everything the staff is drawn *with* is the one ink: the strings, and the
    letters down the side of them. Only what is drawn *under* it keeps its
@@ -14,7 +10,7 @@
    so anything drawn in either of them follows without having to be named
    here, and a rule that moves between stylesheets cannot leave its colour
    behind. */
-.editor--v2 {
+.editor {
   --string: var(--ink);
   --muted: var(--ink);
 
@@ -23,10 +19,8 @@
 }
 
 /* A third column in the staff's grid, between the string letters and the
-   staff itself, for the name written down the row's side. The first editor
-   draws no such thing, which is why the grid is restated here rather than
-   changed where it is set. */
-.editor--v2 .staff {
+   staff itself, for the name written down the row's side. */
+.editor .staff {
   grid-template-columns: max-content var(--rowname-w) minmax(0, 1fr);
 }
 
@@ -39,7 +33,7 @@
    the rest of the way, so it runs up the box and is read from the bottom —
    a quarter turn anticlockwise, which the two together are the way to ask
    for that and keep it the same in every browser. */
-.editor--v2 .staff-group-name {
+.editor .staff-group-name {
   margin: calc(var(--staff-air) + var(--row-h)/2 - 1px) 0 var(--staff-air);
   /* margin: 80px 0; */
   display: flex;
@@ -62,7 +56,7 @@
   text-align: center;
 }
 
-.editor--v2 .staff-group-name:focus {
+.editor .staff-group-name:focus {
   background: #fff;
   border-color: var(--ink);
   outline: none;

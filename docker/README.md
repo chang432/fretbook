@@ -86,7 +86,7 @@ docker/
         __init__.py       # application factory
         api.py            # /api blueprint
         auth.py           # verifies Clerk session tokens
-        notes.py          # saved and public sheets, read from and written to R2
+        sheets.py         # saved and public sheets, read from and written to R2
         purchases.py      # the one-time purchase: Stripe Checkout and its webhook
   edge/                   # one proxy per host
     docker-compose.yml
@@ -155,7 +155,7 @@ VPS
 | Namespaced by environment | dev | prod |
 |---------------------------|-----|------|
 | Checkout                  | `/opt/fretbook-dev` | `/opt/fretbook-prod` |
-| Notes bucket              | `fretbook-notes-dev` | `fretbook-notes-prod` |
+| Sheets bucket             | `fretbook-notes-dev` | `fretbook-notes-prod` |
 | Compose project           | `fretbook-dev` | `fretbook-prod` |
 | Image tags                | `fretbook-*:dev` | `fretbook-*:prod` |
 | Loopback port             | `8082` | `8081` |

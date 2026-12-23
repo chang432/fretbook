@@ -31,7 +31,7 @@ up() {
 	step 'Stack up.'
 	ok "app          http://localhost:${PORT}"
 	# shellcheck disable=SC2046
-	report_notes $(notes_probe)
+	report_sheets $(sheets_probe)
 	ok "api          http://localhost:${PORT}/api/health"
 	printf '\n  npm run dev          5173, proxying /api to :%s\n' "$PORT"
 	printf '  npm run stack:logs   follow both containers\n'

@@ -19,7 +19,7 @@ from flask import Blueprint, Response, current_app, g, jsonify, request
 from .auth import authenticated_user
 from .purchases import PurchaseError, has_lifetime
 
-notes = Blueprint('notes', __name__)
+sheets = Blueprint('sheets', __name__)
 MAX_UPLOAD_BYTES = 512 * 1024
 FREE_SHEET_LIMIT = 3
 PUBLIC_PREFIX = 'sheets/public/'
@@ -107,13 +107,13 @@ def _body():
     return None
 
 
-@notes.after_request
+@sheets.after_request
 def no_store(response):
     response.headers['Cache-Control'] = 'private, no-store'
     return response
 
 
-@notes.get('/sheets')
+@sheets.get('/sheets')
 @private
 def index():
     try:
@@ -136,7 +136,7 @@ def _read_sheet(key):
         return jsonify(error='the sheet could not be read'), 503
 
 
-@notes.get('/sheets/<slug>')
+@sheets.get('/sheets/<slug>')
 @private
 def get_sheet(slug):
     if not NAME.fullmatch(slug):
@@ -146,7 +146,7 @@ def get_sheet(slug):
 
 # Public sheets need no sign-in: anyone with the link can read one. They are
 # placed in the bucket by hand, so there is no route that writes them.
-@notes.get('/sheets/public/<slug>')
+@sheets.get('/sheets/public/<slug>')
 def get_public_sheet(slug):
     if not NAME.fullmatch(slug):
         return jsonify(error='no such sheet'), 404
@@ -155,7 +155,7 @@ def get_public_sheet(slug):
     return _read_sheet(f'{PUBLIC_PREFIX}{slug}.json')
 
 
-@notes.route('/sheets/<slug>', methods=['PUT', 'POST', 'DELETE'])
+@sheets.route('/sheets/<slug>', methods=['PUT', 'POST', 'DELETE'])
 @private
 def write_sheet(slug):
     if not NAME.fullmatch(slug):

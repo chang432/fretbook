@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Row, GROUP_START, GROUP_END, GROUP_REF, markColumn, sheetGroups, writeCell } from '../src/utils/tabV2.js'
+import { Row, GROUP_START, GROUP_END, GROUP_REF, markColumn, sheetGroups, writeCell } from '../src/utils/tab.js'
 import { staffDisplay } from '../src/utils/staffDisplay.js'
 
 test('expanded references insert source notes without changing saved positions', () => {

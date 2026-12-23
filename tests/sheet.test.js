@@ -27,7 +27,7 @@ import {
   placeGroup,
   startGroup,
   writeCell,
-} from '../src/utils/tabV2.js'
+} from '../src/utils/tab.js'
 import { songRuns, songBeats, hasSong } from '../src/utils/live.js'
 
 /** A row with a group in it, a group played again, and something written. */

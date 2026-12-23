@@ -1,4 +1,4 @@
-import { normalizeGroupName } from '../utils/tabV2.js'
+import { normalizeGroupName } from '../utils/tab.js'
 
 /**
  * The sheet laid over a group while it is open, and the name standing in

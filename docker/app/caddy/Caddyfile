@@ -11,8 +11,8 @@
 	encode gzip zstd
 
 	# Everything under /api goes to the gunicorn/Flask container. `backend` is
-	# the compose service name, resolved on the shared network. The published
-	# notes are among those routes — /api/sheets and /api/sheets/<name> — since
+	# the compose service name, resolved on the shared network. Saved
+	# sheets are among those routes — /api/sheets and /api/sheets/<name> — since
 	# the bucket they live in is private and only the backend holds a token for
 	# it. That is also why no CORS rule is involved: same origin.
 	handle /api/* {

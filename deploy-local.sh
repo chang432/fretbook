@@ -118,7 +118,7 @@ smoke() {
 	http_is 200 "http://localhost:${PORT}/api/health" 'backend  /api/health' || failed=1
 
 	# shellcheck disable=SC2046
-	report_notes $(notes_probe)
+	report_sheets $(sheets_probe)
 
 	http_is 200 "http://localhost:${PORT}/" 'app      /' || failed=1
 

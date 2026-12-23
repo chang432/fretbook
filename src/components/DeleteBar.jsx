@@ -6,7 +6,7 @@ import { TrashIcon } from './icons.jsx'
  * would take: a group held open, or one place that group is played.
  *
  * What goes and what stays is the model's business — see `deleteGroup` and
- * `deleteRef` in utils/tabV2.js. All this knows is that it is the only way
+ * `deleteRef` in utils/tab.js. All this knows is that it is the only way
  * to ask, and `title` is where it says in plain words what will happen, since
  * deleting a group reaches further than the group itself.
  *

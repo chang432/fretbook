@@ -1,4 +1,4 @@
-import { authHeaders } from './notes.js'
+import { authHeaders } from './savedSheets.js'
 
 /** Whether Clerk's record of the user carries the one-time purchase. */
 export const hasLifetime = (user) => user?.publicMetadata?.plan === 'lifetime'

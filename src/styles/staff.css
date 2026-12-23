@@ -65,7 +65,7 @@
 }
 
 /* Close the staff at the last position, between the outer strings. */
-.editor--v2 .staff-body::after {
+.editor .staff-body::after {
   content: '';
   position: absolute;
   right: 0;

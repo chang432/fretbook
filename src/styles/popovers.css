@@ -16,7 +16,7 @@
 }
 
 /* The Save, Update and Delete panel. */
-.publish-menu {
+.save-menu {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -25,31 +25,31 @@
   padding: 12px;
 }
 
-.publish-menu form {
+.save-menu form {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.publish-confirm {
+.save-confirm {
   margin: 0;
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 
-.publish-hint {
+.save-hint {
   margin: 0;
   color: var(--muted);
   font-size: 12px;
 }
 
-.publish-error {
+.save-error {
   margin: 0;
   color: var(--accent);
   font-size: 13px;
 }
 
-.publish-done {
+.save-done {
   margin: 0;
   font-size: 14px;
 }
