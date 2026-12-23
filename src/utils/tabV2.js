@@ -1,5 +1,5 @@
 /**
- * The second editor's model: a sheet, and the one way to write in it.
+ * The editor's model: a sheet, and the one way to write in it.
  *
  * A sheet is a list of rows, and each of the three things under it is a
  * class of its own:
@@ -23,10 +23,6 @@
  *
  * What is *not* here is the point of it. There is no flat grid to slice a
  * row out of, and there are no bars, so no length is a count of fours.
- *
- * utils/tab.js is the first editor's model and stays that way: the two are
- * deliberately unconnected, so this one can be changed without reading the
- * whole of the other. Nothing V2 touches imports from there.
  */
 export { Cell, STRING_COUNT, MAX_FRET } from './cell.js'
 import { DEFAULT_GROUP_NAME, GROUP_START } from './column.js'

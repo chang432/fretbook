@@ -114,11 +114,7 @@
   opacity: 0.45;
 }
 
-/* `.button-link` shares this so the toolbar's one navigation control can be a
-   real <a href> — middle-clickable, copyable — while reading as a button and
-   sitting level with the ones beside it. */
-button,
-.button-link {
+button {
   padding: 7px 12px;
   /* No edge: the fill alone marks a button. The bottom-left pair is the one
      exception — see .editing-panel. */
@@ -130,15 +126,7 @@ button,
   cursor: pointer;
 }
 
-/* An anchor is inline and underlined by default; a button is neither. */
-.button-link {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-
-button:hover:not(:disabled),
-.button-link:hover {
+button:hover:not(:disabled) {
   border-color: var(--muted);
 }
 

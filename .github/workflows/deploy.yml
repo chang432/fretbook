@@ -63,9 +63,9 @@ name: Build, verify and deploy to the VPS
 #                      a sudo prompt.
 #   R2_ACCESS_KEY_ID   An R2 API token scoped to the notes buckets, **Object
 #   R2_SECRET_ACCESS_KEY  Read & Write**. The backend signs its GetObject
-#                      calls with it, and its PutObject ones: publishing a
-#                      sheet from the editor is a write by the web server
-#                      (docs/notes-upload-from-app.md). It can be the same
+#                      calls with it, and its PutObject ones: saving a
+#                      sheet from the editor is a write by the web server.
+#                      It can be the same
 #                      token a laptop publishes with, or its own — either can
 #                      then be rolled without the other.
 #   DEV_/PROD_CLERK_SECRET_KEY       One of each per environment, for the
@@ -393,8 +393,8 @@ jobs:
             #
             # Kept outside APP_DIR so the checkout never holds deploy config,
             # and root-owned 600 because it now does hold secrets: the R2 token
-            # the backend reaches the notes bucket with, and the password the
-            # Update button asks for.
+            # the backend reaches the notes bucket with, and the Clerk and
+            # Stripe secret keys.
             #
             # The bucket is derived from the environment rather than configured,
             # the same way the port is picked above — fretbook-notes-dev and

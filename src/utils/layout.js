@@ -1,6 +1,5 @@
 /**
- * Staff geometry shared by the on-screen SVG overlay and the PNG export, so an
- * exported image lines up with what was on screen.
+ * Staff geometry shared by the editor's SVG overlay and the live player.
  *
  * NOTE: `--cell-w` / `--row-h` in styles.css mirror CELL_W / ROW_H. The DOM
  * staff is laid out by CSS, so these two have to be changed together.
@@ -8,15 +7,13 @@
 
 export const CELL_W = 36
 export const ROW_H = 34
-export const LABEL_W = 30
 
 /** How many colours the group bars run through before coming round again. */
 const GROUP_TONES = 4
 
 /**
  * The colour a group is drawn in — its bar, the spine down the rows it holds,
- * the swatch on the chip that moves a row into it, its blocks in the
- * arrangement, and its name over the strip live mode plays. Taken from the
+ * and its name over the strip live mode plays. Taken from the
  * group's id rather than from where it stands, so a group keeps its colour for
  * as long as it exists, and two groups made one after the other never share
  * one: ids are handed out in turn and never reused.
@@ -57,7 +54,7 @@ export function tieSegment(tie, staffStart, colsPerLine) {
  * quadratic peaks halfway to its control point, so the offset is doubled to
  * make ARC_MIN/ARC_MAX read as the height actually drawn.
  */
-export function tieControl({ x1, x2, y }) {
+function tieControl({ x1, x2, y }) {
   const rise = Math.min(ARC_MAX, Math.max(ARC_MIN, (x2 - x1) * ARC_RISE))
   return { cx: (x1 + x2) / 2, cy: y - rise * 2 }
 }
@@ -71,7 +68,7 @@ export function tiePath(segment) {
 /* Marks ----------------------------------------------------------------- */
 
 /** Symbol size and how far it floats above the string it belongs to. */
-export const MARK_WIDTH = 20
+const MARK_WIDTH = 20
 const MARK_STEPS = 4
 const MARK_AMP = 3.2
 const MARK_RISE = 15
@@ -86,11 +83,11 @@ export function markPoint(mark, staffStart, colsPerLine) {
 }
 
 /**
- * The zigzag as a start point plus straight strokes, in the shape both
- * renderers need. Reused at button size, which is why it is parameterised by
- * centre point rather than tied to a staff position.
+ * The zigzag as a start point plus straight strokes. Reused at button size,
+ * which is why it is parameterised by centre point rather than tied to a
+ * staff position.
  */
-export function markSegments(cx, cy) {
+function markSegments(cx, cy) {
   const step = MARK_WIDTH / MARK_STEPS
   const left = cx - MARK_WIDTH / 2
   const parts = []

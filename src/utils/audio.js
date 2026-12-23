@@ -16,13 +16,13 @@ import { MAX_FRET } from './cell.js'
  * same order as STANDARD_TUNING. Pitch cannot be read back off those labels:
  * they are display text, and 'G' or 'D' names no octave.
  */
-export const OPEN_STRING_MIDI = [64, 59, 55, 50, 45, 40]
+const OPEN_STRING_MIDI = [64, 59, 55, 50, 45, 40]
 
 const A4_MIDI = 69
 const A4_HZ = 440
 
 /** MIDI note of a written cell, or null when it has none. */
-export function cellMidi(value, stringIndex) {
+function cellMidi(value, stringIndex) {
   // '' is an unplayed position and 'x' is a muted string; neither has a pitch.
   // Fret 0 is an open string, so this can never test the value for truthiness.
   if (value === '' || value === 'x') return null
@@ -38,53 +38,6 @@ export function cellMidi(value, stringIndex) {
 export function cellFrequency(value, stringIndex) {
   const midi = cellMidi(value, stringIndex)
   return midi === null ? null : A4_HZ * 2 ** ((midi - A4_MIDI) / 12)
-}
-
-const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
-
-/** What to call a MIDI note out loud — 'A4', 'F♯3'. Sharps only, no keys here. */
-export const noteName = (midi) =>
-  `${NOTE_NAMES[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`
-
-/**
- * The lowest fret on a string that sounds a note — the same note, not the same
- * pitch. Every string covers all twelve names inside its first twelve frets,
- * so this is always a fret in 0-11 and never runs off the neck.
- */
-function lowestFretFor(midi, stringIndex) {
-  const open = OPEN_STRING_MIDI[stringIndex]
-  if (open === undefined) return null
-  return (((midi - open) % 12) + 12) % 12
-}
-
-/**
- * The same note on another string: the first string in `step`'s direction with
- * nothing already standing in that position, at the lowest fret there that
- * sounds the note.
- *
- * Lowest fret, rather than the fret that would keep the pitch exactly, is the
- * point. A G played at the tenth fret of the A string is the same G at the
- * fifth fret of the D string, but by the time it reaches the low E that same
- * pitch is the fifteenth fret — a fingering nobody wants when the third fret
- * has a G on it too. So a nudge holds the note and lets the octave fall where
- * the hand is, which does mean a nudged note can end up sounding an octave
- * below what was written.
- *
- * A string already holding a note is stepped over rather than written on — a
- * correction should not cost a note somewhere else. Null when there is nowhere
- * left to go, which is the top and bottom strings and nothing else.
- */
-export function nudgeTarget(column, stringIndex, step) {
-  const midi = cellMidi(column[stringIndex], stringIndex)
-  if (midi === null) return null
-
-  for (let string = stringIndex + step; string >= 0 && string < column.length; string += step) {
-    const fret = lowestFretFor(midi, string)
-    if (fret !== null && column[string] === '') {
-      return { string, fret, midi: OPEN_STRING_MIDI[string] + fret }
-    }
-  }
-  return null
 }
 
 /** How long a note rings, and how much of it is left by the end. */

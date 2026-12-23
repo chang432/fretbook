@@ -15,41 +15,7 @@
   box-shadow: 0 2px 8px rgb(22 32 43 / 14%);
 }
 
-.export-menu {
-  display: flex;
-  flex-direction: column;
-  width: 200px;
-  max-width: 100%;
-  padding: 5px;
-}
-
-.export-option {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  align-items: flex-start;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  text-align: left;
-}
-
-.export-option:hover:not(:disabled) {
-  background: var(--page);
-}
-
-.export-name {
-  font-size: 14px;
-}
-
-.export-hint {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-/* The Publish panel. Wider than the export menu because it holds a field
-   rather than a list, and the field holds a URL. */
+/* The Save, Update and Delete panel. */
 .publish-menu {
   display: flex;
   flex-direction: column;

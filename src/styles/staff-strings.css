@@ -122,14 +122,7 @@
   background: rgb(168 73 47 / 20%);
 }
 
-/* While a tie is armed: the note it runs from stays marked, and every position
-   it could reach is highlighted, with the one being aimed at picked out. */
-.cell--tie-source {
-  background: radial-gradient(closest-side, var(--page) 78%, transparent 100%);
-  box-shadow: inset 0 0 0 1px var(--accent);
-  border-radius: 8px;
-}
-
+/* While a tie is armed, every position it could reach is highlighted. */
 .cell--tie-target {
   background: radial-gradient(closest-side, rgb(168 73 47 / 16%) 78%, transparent 100%);
   box-shadow: inset 0 0 0 1.5px var(--accent);
@@ -137,7 +130,6 @@
   cursor: pointer;
 }
 
-.cell--tie-cursor,
 .cell--tie-target:hover {
   background: radial-gradient(closest-side, rgb(168 73 47 / 32%) 78%, transparent 100%);
 }

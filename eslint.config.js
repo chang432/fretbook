@@ -3,7 +3,8 @@ import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 
 export default [
-  { ignores: ['dist'] },
+  // .github holds workflows, plus git-ignored tooling that is not ours to lint.
+  { ignores: ['dist', '.github'] },
   js.configs.recommended,
   reactHooks.configs.flat['recommended-latest'],
   {

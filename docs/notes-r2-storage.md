@@ -55,10 +55,8 @@ environment's bucket, and the browser cannot sign that request any more than it
 can sign a read. That route is open and can only *add* a note — a name already
 taken is refused rather than overwritten — which is what makes an open write
 route tolerable against a bucket with no versioning. Writing over a note and
-taking one down are the other two — **Update** and **Delete** on a published
-note — and both ask for `FRETBOOK_PUBLISH_PASSWORD`.
-[notes-upload-from-app.md](notes-upload-from-app.md) is that argument, and what
-it gives up.
+taking one down are the other two — **Update** and **Delete** on a saved sheet.
+All three need a signed-in user and reach only that user's own sheets.
 
 The checks the build used to do — a note's name is a legal URL, and the file is
 an export the editor can open — moved into `scripts/notes.mjs`, which is now the
@@ -191,8 +189,7 @@ endpoint `https://<account id>.r2.cloudflarestorage.com`.
 **Object Read & Write**. The backend signs its `GetObject` calls with this one
 and the `PutObject` of a sheet published from the editor. It is separate from
 the laptop's on purpose — either can be rolled without touching the other —
-rather than because the two differ in power; they no longer do, which is the
-cost [notes-upload-from-app.md](notes-upload-from-app.md) weighs. CI itself
+rather than because the two differ in power; they no longer do. CI itself
 needs neither token: it only passes the pair through to the VPS.
 
 Keep it apart from the AWS credentials that Route 53 and the Terraform state

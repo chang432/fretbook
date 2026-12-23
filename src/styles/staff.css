@@ -1,6 +1,5 @@
 /* Staff: the frame one row is drawn in — the grid of labels and scroller,
-   the box the strings are laid out in, and what folding a row away does to
-   all of it. What stands inside the frame is in the four parts after this
+   and the box the strings are laid out in. What stands inside the frame is in the four parts after this
    one, which are imported in the order they used to appear here. */
 
 .staff {
@@ -30,27 +29,11 @@
   scrollbar-width: thin;
 }
 
-/* A row folded away is its name line and nothing else: the strings go, and
-   with them the labels beside them, the strips standing over them and the
-   controls past their end. The row is still a row — it can be picked up and
-   swapped while it is folded, and the bin edit mode gives it comes back with
-   the staff when the number is pressed again. */
-.staff--folded {
-  padding-bottom: 8px;
-}
-
-.staff--folded .staff-labels,
-.staff--folded .staff-scroll {
-  display: none;
-}
-
 .staff-labels {
   display: flex;
   flex-direction: column;
-  /* Matches the scroller's padding so labels line up with their strings, plus
-     one strip's worth for every strip standing inside the scroller — the shift
-     anchors, and the range copy's two. TabEditor counts them onto `--strips`. */
-  margin-top: calc(var(--staff-air) + var(--strip-h) * var(--strips, 0));
+  /* Matches the scroller's padding so labels line up with their strings. */
+  margin-top: var(--staff-air);
 }
 
 .string-label {

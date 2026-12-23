@@ -31,8 +31,8 @@ select {
      rows wider than it scroll within themselves. */
   max-width: 1300px;
   margin: 0 auto;
-  /* The foot is deep enough for the pinned edit switch to stand over nothing
-     — see .edit-fab. */
+  /* The foot is deep enough for the pinned editing panel to stand over nothing
+     — see .editing-panel. */
   padding: 32px 10px 110px;
 }
 

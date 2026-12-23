@@ -38,22 +38,6 @@ export function PresentIcon() {
 }
 
 /**
- * A note moving to the string above or below it: the arrow is the note, the
- * line is the string it is headed for.
- */
-export function NudgeIcon({ up = true }) {
-  return (
-    <svg className="icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <g transform={up ? undefined : 'rotate(180 8 8)'}>
-        <path d="M 2.6 2.6 H 13.4" />
-        <path d="M 8 13.6 V 6.2" />
-        <path d="M 4.9 9.1 L 8 6 L 11.1 9.1" />
-      </g>
-    </svg>
-  )
-}
-
-/**
  * A pencil: edit mode, which is the one way the sheet is worked on rather
  * than written in — rows picked up and swapped, rows moved between groups,
  * and a stretch of notes copied from one place to another. It was two
@@ -66,20 +50,6 @@ export function PencilIcon() {
       <path d="M 3.6 10.4 L 10.4 3.6 L 12.4 5.6 L 5.6 12.4 Z" />
       <path d="M 3.6 10.4 L 2.8 13.2 L 5.6 12.4" />
       <path d="M 9.0 5.0 L 11.0 7.0" />
-    </svg>
-  )
-}
-
-/**
- * A clipboard: the button under each position that says "start the copied
- * stretch here". Sized by its caller, since it sits in the strip above a
- * staff rather than in the toolbar's square buttons.
- */
-export function PasteIcon({ width = 16, height = 16 }) {
-  return (
-    <svg className="icon" width={width} height={height} viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M 5.4 3 H 3.8 A 1.2 1.2 0 0 0 2.6 4.2 V 13 A 1.2 1.2 0 0 0 3.8 14.2 H 12.2 A 1.2 1.2 0 0 0 13.4 13 V 4.2 A 1.2 1.2 0 0 0 12.2 3 H 10.6" />
-      <rect x="5.4" y="1.8" width="5.2" height="2.6" rx="0.9" />
     </svg>
   )
 }
@@ -116,16 +86,6 @@ export function AddColumnIcon({ before = true, width = 20, height = 16 }) {
       <path d={`M ${shoulder} 4 L ${tip} 8 L ${shoulder} 12`} />
       <path d={`M ${plus - 3} 8 H ${plus + 3}`} />
       <path d={`M ${plus} 5 V 11`} />
-    </svg>
-  )
-}
-
-/** A cross: the position under it taken off the row altogether. */
-export function CrossIcon({ width = 16, height = 16 }) {
-  return (
-    <svg className="icon" width={width} height={height} viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M 3.8 3.8 L 12.2 12.2" />
-      <path d="M 12.2 3.8 L 3.8 12.2" />
     </svg>
   )
 }

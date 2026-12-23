@@ -45,7 +45,7 @@ const MAX_COLUMNS = 4000
 export const MAX_MEMO = 4000
 
 /** A memo from a file, cut to the limit. Anything else reads as none. */
-export const readMemo = (raw) => (typeof raw === 'string' ? raw.slice(0, MAX_MEMO) : '')
+const readMemo = (raw) => (typeof raw === 'string' ? raw.slice(0, MAX_MEMO) : '')
 
 /* Curves between notes --------------------------------------------------- */
 
@@ -74,20 +74,7 @@ export function addTie(ties, row, string, from, to) {
 /* Symbols over a note ----------------------------------------------------- */
 
 export const MARK_ZIGZAG = 'zigzag'
-export const MARK_SYMBOLS = [MARK_ZIGZAG]
-
-/** The symbol sitting above a note, or null. */
-export const markAt = (marks, row, col, string) =>
-  marks.find((mark) => mark.row === row && mark.col === col && mark.string === string)?.symbol ??
-  null
-
-/** Apply a symbol to a note; applying the one already there removes it. */
-export function toggleMark(marks, row, col, string, symbol) {
-  const kept = marks.filter(
-    (mark) => !(mark.row === row && mark.col === col && mark.string === string),
-  )
-  return markAt(marks, row, col, string) === symbol ? kept : [...kept, { row, col, string, symbol }]
-}
+const MARK_SYMBOLS = [MARK_ZIGZAG]
 
 /**
  * Move every arc and symbol to where its position now stands. `place(row,

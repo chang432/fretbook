@@ -25,11 +25,6 @@
      otherwise cut off. */
   --staff-air: 14px;
 
-  /* One strip of per-position controls above a staff — the shift anchors, or
-     the range copy's circles and paste buttons. Each one standing pushes the
-     strings down by exactly this much. */
-  --strip-h: 22px;
-
   --paper: #fbf8f1;
   /* The fill of every button that has one; inputs and panels stay paper. */
   --button: #FFE9D8;
@@ -51,12 +46,6 @@
   --group-2: #3f6d5a;
   --group-3: #3c5b85;
   --group-4: #8a6a2f;
-
-  /* The spine down the left of a group's rows, and how far past it those rows
-     are indented. The bar above and the spine below share the width, so the
-     two meet as one bracket. */
-  --spine-w: 6px;
-  --group-indent: 14px;
 
   /* Edit mode's marking. Only what the mode can act on carries these — the
      rows it picks up, the places it drops them, the strips it copies with,

@@ -11,6 +11,5 @@ __pycache__/
 .venv/
 
 # A cache of the published-notes bucket, which is the only place a note
-# lives. npm run notes:pull maintains it; npm run notes:check keeps it out of
-# the index. See docs/notes-pull-from-r2.md.
+# lives. npm run notes:pull maintains it. See docs/notes-pull-from-r2.md.
 notes/

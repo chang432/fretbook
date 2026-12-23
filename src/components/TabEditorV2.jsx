@@ -12,16 +12,9 @@ import { GROUP_REF, canPasteAt, previousWrittenPosition, sheetGroups } from '../
 import { staffDisplay } from '../utils/staffDisplay.js'
 
 /**
- * The second editor, stripped to the bone: one staff per row, a cell per
- * position, and nothing else. Type a fret into a cell and it is written and
- * shown — that is the whole of what this does. What a cell itself is, is
- * Cell's business; this lays them out and says where each one stands.
- *
- * Everything else TabEditor carries is deliberately absent: no arrangement
- * or memo, no edit mode, no ties or symbols, no shifting, no range copy, no
- * folding, no audio, no keyboard navigation past what a browser gives an
- * input. This is the floor the next version is built up from, so features
- * arrive here one at a time rather than being inherited in a block.
+ * The staves: one per row, a cell per position. Type a fret into a cell and it
+ * is written and shown. What a cell itself is, is Cell's business; this lays
+ * them out and says where each one stands.
  *
  * **There are no bars.** A row is a plain run of positions with nothing
  * dividing it, so nothing here counts in fours or has to be converted out of
@@ -44,7 +37,7 @@ import { staffDisplay } from '../utils/staffDisplay.js'
  * A row owns its own notes, so a position is named by the row it is in and
  * where it stands in that row; there is no sheet-wide column number, and
  * rows differ in length without anything having to be worked out from the
- * rows above. Driven by TabEditorV2Lab at /v2; nothing in App reaches it.
+ * rows above.
  */
 /** How many positions a press on the row's own two buttons is worth. */
 const ROW_STEP = 8
