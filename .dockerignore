@@ -8,5 +8,5 @@ dist
 *.local
 *.zip
 README.md
-# Local copies of published notes; the bucket serves them, not the image.
+# Local copies of old shared notes.
 notes

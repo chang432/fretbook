@@ -32,8 +32,8 @@ probes, `--down-on-exit` tears it down when you stop watching.
 Saved sheets live in a private R2 bucket and are read by the backend over the
 S3 API. The saved-sheet list needs a signed-in user and a backend serving `/api`. `npm run stack` brings that up
 in Docker on :8080 and the dev server proxies to it; the script checks the
-credentials first and tells you how many notes came back, since a stack without
-them comes up perfectly well and simply shows nothing. Those credentials live
+credentials first, since a stack without them comes up perfectly well but cannot
+load or save sheets. Those credentials live
 in `docker/app/.env` — copied from
 [`docker/app/.env.example`](docker/app/.env.example), which says what each
 value is for, and git-ignored once it holds real ones. Everything else — which
@@ -202,11 +202,6 @@ list of the browser origins allowed to authenticate, such as
 `http://localhost:5173,http://localhost:8080`. The deployment workflow uses
 the selected site's HTTPS domain. The publishable key must belong to the same
 Clerk instance as the frontend.
-
-Existing shared objects under `notes/` and `notes.json` are left untouched but
-are not shown in private libraries. The legacy `notes:*` CLI commands operate
-on those old shared objects; they do not manage private sheets. Import an
-exported JSON sheet and save it while signed in to add it to a private library.
 
 R2 has no object versioning here, so updating or deleting a saved sheet is
 final. Export JSON if you need a separate copy.

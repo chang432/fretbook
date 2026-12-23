@@ -22,8 +22,8 @@ export default [
     },
   },
   {
-    // Run by node rather than shipped to a browser: the publishing script and
-    // the build config. Last, so these globals are the ones that apply.
+    // Run by node rather than shipped to a browser: the build config
+    // and any scripts. Last, so these globals are the ones that apply.
     files: ['scripts/**/*.{js,mjs}', '*.config.js'],
     languageOptions: {
       ecmaVersion: 'latest',

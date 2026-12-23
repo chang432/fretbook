@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Run the stack locally, the way the VPS runs it: caddy serving the built app,
-# gunicorn/Flask behind /api, and the published notes read out of the private R2
+# gunicorn/Flask behind /api, and the saved sheets read out of the private R2
 # bucket over the S3 API.
 #
 #   npm run stack          build and start, then check it answers

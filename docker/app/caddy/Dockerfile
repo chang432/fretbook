@@ -9,9 +9,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-# The app reads its published notes from its own origin, through the backend,
+# The app reads saved sheets from its own origin, through the backend,
 # so which bucket it serves is the backend's runtime setting
-# (FRETBOOK_NOTES_BUCKET), not a build arg. See docs/notes-via-s3-client.md.
+# (FRETBOOK_NOTES_BUCKET), not a build arg.
 #
 # The one thing baked in is the Clerk publishable key: Vite inlines VITE_*
 # variables at build time, and .env.local never reaches this stage because

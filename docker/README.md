@@ -31,7 +31,7 @@ WEB_PORT=3000 docker compose up  # different host port
 `.env` is what compose reads the backend's settings out of, and
 `.env.example` says what each one is for. It is git-ignored; a shell variable
 beats it, so a credential can stay off disk. Without it the stack still comes
-up — `/api/notes` answers 503 and `/notes` is an empty shelf.
+up, but `/api/sheets` answers 503.
 `npm run stack` from the repo root is the same thing with the file copied for
 you and the credentials checked first.
 
@@ -42,12 +42,29 @@ The frontend is built inside the image (`node:22-alpine` stage runs `npm ci &&
 npm run build`), so no local `npm run build` is needed first. The build context
 for `web` is the repo root; `backend` builds from `docker/app/backend`.
 
-`web` takes no build args: nothing environment-specific is baked into the
-bundle, so dev and prod run the same image. Which bucket the published notes
-come from is the `backend` container's runtime setting — `FRETBOOK_NOTES_BUCKET`
+`web` takes one build arg, the environment's public Clerk key, which Vite
+inlines into the bundle. Which bucket saved sheets come from is the `backend` container's runtime setting — `FRETBOOK_NOTES_BUCKET`
 and `FRETBOOK_R2_ENDPOINT`, written into each environment's env file by the
 deploy — so pointing an environment at another bucket is a restart, not a
-rebuild. See `docs/notes-via-s3-client.md`.
+rebuild.
+
+## R2 setup
+
+Done once, in the Cloudflare dashboard and GitHub settings:
+
+1. Create two buckets, `fretbook-notes-dev` and `fretbook-notes-prod`. The
+   deploy derives the name from the environment. Keep both private: only the
+   backend reads them, so they need no public URL and no CORS rule.
+2. Create an R2 API token scoped to both, with **Object Read & Write**. It gives
+   an access key ID, a secret access key and the endpoint
+   `https://<account id>.r2.cloudflarestorage.com`.
+3. In the GitHub repository, set the variable `R2_ENDPOINT` and the secrets
+   `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`. A deploy stops early if any is
+   missing.
+4. Locally, put the same values in `docker/app/.env`.
+
+To copy public sheets in by hand (see the main README), also save the token as
+an AWS CLI profile: `aws configure --profile r2`, with region `auto`.
 
 ## Layout
 
@@ -83,9 +100,9 @@ own directory.
 
 ## Backend
 
-The app is static today, so the backend ships only `GET /api/health` (used by
-the compose healthcheck) and `GET /api/version`. Add routes to
-`backend/app/api.py`, or register further blueprints in `create_app()`.
+The backend serves saved sheets and the one-time purchase, plus
+`GET /api/health` (used by the compose healthcheck) and `GET /api/version`.
+Register further blueprints in `create_app()`.
 
 Run it outside docker:
 

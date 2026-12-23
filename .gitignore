@@ -10,6 +10,5 @@ __pycache__/
 *.py[cod]
 .venv/
 
-# A cache of the published-notes bucket, which is the only place a note
-# lives. npm run notes:pull maintains it. See docs/notes-pull-from-r2.md.
+# Local copies of old shared notes. Nothing reads them; never commit them.
 notes/
