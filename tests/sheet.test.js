@@ -1,13 +1,31 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { addTie, createSheet, fromJson, isEmpty, removeGroup, tieTargets, toJson } from '../src/utils/sheet.js'
+import {
+  addTie,
+  createSheet,
+  fromJson,
+  insertedAt,
+  isEmpty,
+  remapRow,
+  removeGroup,
+  removedAt,
+  replacedAt,
+  tieTargets,
+  toJson,
+} from '../src/utils/sheet.js'
 import {
   GROUP_END,
   GROUP_REF,
   GROUP_START,
   Row,
   STANDARD_TUNING,
+  deleteColumn,
+  deleteRef,
+  endGroup,
+  insertColumn,
   markColumn,
+  placeGroup,
+  startGroup,
   writeCell,
 } from '../src/utils/tabV2.js'
 import { songRuns, songBeats, hasSong } from '../src/utils/live.js'
@@ -214,4 +232,39 @@ test('a note can join curves on both sides and a same-side curve is replaced', (
   assert.deepEqual(ties, [{ row: 0, string: 0, from: 0, to: 2 }, { row: 0, string: 0, from: 2, to: 4 }])
   ties = addTie(ties, 0, 0, 2, 5)
   assert.deepEqual(ties, [{ row: 0, string: 0, from: 0, to: 2 }, { row: 0, string: 0, from: 2, to: 5 }])
+})
+
+test('arcs and symbols stay on their notes when a row is reshaped', () => {
+  // An arc from fret 1 to fret 3 and a symbol on fret 2, with a second row
+  // that no edit to the first may touch.
+  let rows = [new Row(8), new Row(8)]
+  for (const row of [0, 1]) for (const fret of [1, 2, 3]) rows = writeCell(rows, row, fret + 1, 0, String(fret))
+  const before = {
+    rows,
+    ties: [0, 1].map((row) => ({ row, string: 0, from: 2, to: 4 })),
+    marks: [0, 1].map((row) => ({ row, string: 0, col: 3, symbol: 'zigzag' })),
+  }
+  const reshaped = (next, place) => {
+    const after = remapRow(before, 0, place)
+    const fret = (row, col) => next[row].column(col).cell(0).value
+    const say = (row) => [
+      ...after.ties.filter((tie) => tie.row === row).map((tie) => `${fret(row, tie.from)}-${fret(row, tie.to)}`),
+      ...after.marks.filter((mark) => mark.row === row).map((mark) => `z${fret(row, mark.col)}`),
+    ].join(' ')
+    assert.equal(say(1), '1-3 z2')
+    return say(0)
+  }
+
+  for (const at of [0, 2, 3, 5]) assert.equal(reshaped(insertColumn(rows, 0, at), insertedAt(at)), '1-3 z2')
+  assert.equal(reshaped(deleteColumn(rows, 0, 0), removedAt(0)), '1-3 z2')
+  assert.equal(reshaped(deleteColumn(rows, 0, 3), removedAt(3)), '1-3')
+  assert.equal(reshaped(deleteColumn(rows, 0, 2), removedAt(2)), 'z2')
+  assert.equal(reshaped(placeGroup(rows, 0, 0, 'A'), replacedAt(0)), '1-3 z2')
+  assert.equal(reshaped(placeGroup(rows, 0, 4, 'A'), replacedAt(4)), 'z2')
+  assert.equal(reshaped(deleteRef(placeGroup(rows, 0, 6, 'A'), 0, 6), replacedAt(6)), '1-3 z2')
+
+  const opened = startGroup(rows, 0, 2)
+  assert.equal(reshaped(opened, insertedAt(2)), '1-3 z2')
+  const closed = endGroup(opened, 0, 2, 5)
+  assert.equal(reshaped(closed, (col) => insertedAt(6)(insertedAt(2)(col))), '1-3 z2')
 })

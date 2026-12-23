@@ -81,7 +81,7 @@ const MARK_SYMBOLS = [MARK_ZIGZAG]
  * col)` answers with the new column, or null when that position is gone —
  * and an arc loses both ends with either one.
  */
-export function remapAnnotations({ ties, marks }, place) {
+function remapAnnotations({ ties, marks }, place) {
   return {
     ties: ties.flatMap((tie) => {
       const from = place(tie.row, tie.from)
@@ -94,6 +94,22 @@ export function remapAnnotations({ ties, marks }, place) {
     }),
   }
 }
+
+/**
+ * The same for an edit to a single row, whose `place(col)` is usually one of
+ * the three below. Every other row keeps its annotations as they are.
+ */
+export const remapRow = (sheet, row, place) =>
+  remapAnnotations(sheet, (r, col) => (r === row ? place(col) : col))
+
+/** `count` new positions went in at `at`: that one and all past it move on. */
+export const insertedAt = (at, count = 1) => (col) => (col >= at ? col + count : col)
+
+/** The position at `at` came out: everything past it moves one closer. */
+export const removedAt = (at) => (col) => (col === at ? null : col > at ? col - 1 : col)
+
+/** The position at `at` was given over to something else; nothing moves. */
+export const replacedAt = (at) => (col) => (col === at ? null : col)
 
 /* The sheet --------------------------------------------------------------- */
 

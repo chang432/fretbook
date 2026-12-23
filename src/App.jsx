@@ -15,8 +15,12 @@ import {
   addTie,
   createSheet,
   fromJson,
+  insertedAt,
   isEmpty,
+  remapRow,
   removeGroup,
+  removedAt,
+  replacedAt,
   toJson,
 } from './utils/sheet.js'
 import {
@@ -323,23 +327,20 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
   /* Rows and their shape ------------------------------------------------- */
 
   /**
-   * An edit that renumbers a row's positions. Everything held against a
-   * position — the arcs and symbols of that row — no longer says where it
-   * was, so it goes.
+   * An edit that changes which positions a row has. `place` says where each
+   * position went, so the row's arcs and symbols stay on their notes.
    */
   const reshape = useCallback(
-    (label, row, next) => {
-      const standing = sheetRef.current.rows
-      const shaped = next(standing)
-      if (shaped === standing) return false
+    (label, row, next, place) => {
+      const standing = sheetRef.current
+      const shaped = next(standing.rows)
+      if (shaped === standing.rows) return false
 
       remember(label)
-      setRows(shaped)
-      setTies((prev) => prev.filter((tie) => tie.row !== row))
-      setMarks((prev) => prev.filter((mark) => mark.row !== row))
+      applySheet({ rows: shaped, ...remapRow(standing, row, place) })
       return true
     },
-    [remember],
+    [remember, applySheet],
   )
 
   const handleRowNameChange = (row, name) => {
@@ -402,7 +403,7 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
   )
 
   const handleInsertColumn = useCallback(
-    (row, at) => reshape('making room', row, (prev) => insertColumn(prev, row, at)),
+    (row, at) => reshape('making room', row, (prev) => insertColumn(prev, row, at), insertedAt(at)),
     [reshape],
   )
 
@@ -426,7 +427,7 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
   }
 
   const handleDeleteColumn = useCallback(
-    (row, col) => reshape('deleting a position', row, (prev) => deleteColumn(prev, row, col)),
+    (row, col) => reshape('deleting a position', row, (prev) => deleteColumn(prev, row, col), removedAt(col)),
     [reshape],
   )
 
@@ -450,7 +451,7 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
 
   const handlePlaceGroup = useCallback(
     (row, col, name) => {
-      if (reshape(`playing ${name} here`, row, (prev) => placeGroup(prev, row, col, name))) {
+      if (reshape(`playing ${name} here`, row, (prev) => placeGroup(prev, row, col, name), replacedAt(col))) {
         setStatus(`Group ${name} is played at row ${row + 1}, position ${col + 1}`)
       }
     },
@@ -466,26 +467,20 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
     const opened = startGroup(spaced, row, start)
     if (opened === spaced) return null
     pendingGroup.current = { row, start, before }
-    setRows(opened)
-    const shift = 1 + extra
-    setTies((prev) => prev.map((tie) => tie.row === row ? { ...tie, from: tie.from >= col ? tie.from + shift : tie.from, to: tie.to >= col ? tie.to + shift : tie.to } : tie))
-    setMarks((prev) => prev.map((mark) => mark.row === row && mark.col >= col ? { ...mark, col: mark.col + shift } : mark))
+    applySheet({ rows: opened, ...remapRow(before, row, insertedAt(col, 1 + extra)) })
     return start
-  }, [])
+  }, [applySheet])
 
   const handleEndGroup = useCallback((row, start, col) => {
     const pending = pendingGroup.current
     if (!pending || pending.row !== row || pending.start !== start) return
-    const standing = sheetRef.current.rows
-    const closed = endGroup(standing, row, start, col)
-    if (closed === standing) return
+    const standing = sheetRef.current
+    const closed = endGroup(standing.rows, row, start, col)
+    if (closed === standing.rows) return
     setHistory((prev) => pushHistory(prev, { label: 'writing a group', token: null, state: pending.before }))
     pendingGroup.current = null
-    setRows(closed)
-    const at = col + 1
-    setTies((prev) => prev.map((tie) => tie.row === row ? { ...tie, from: tie.from >= at ? tie.from + 1 : tie.from, to: tie.to >= at ? tie.to + 1 : tie.to } : tie))
-    setMarks((prev) => prev.map((mark) => mark.row === row && mark.col >= at ? { ...mark, col: mark.col + 1 } : mark))
-  }, [])
+    applySheet({ rows: closed, ...remapRow(standing, row, insertedAt(col + 1)) })
+  }, [applySheet])
 
   const handleCancelGroup = useCallback(() => {
     if (!pendingGroup.current) return
@@ -506,7 +501,7 @@ export default function App({ published = null, fresh = false, onOpenSheet, onNe
   )
 
   const handleDeleteRef = useCallback(
-    (row, col) => reshape('taking back a group played here', row, (prev) => deleteRef(prev, row, col)),
+    (row, col) => reshape('taking back a group played here', row, (prev) => deleteRef(prev, row, col), replacedAt(col)),
     [reshape],
   )
 
